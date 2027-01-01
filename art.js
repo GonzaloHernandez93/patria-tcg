@@ -157,14 +157,20 @@ function drawPerson(o) {
   const browShape = BROWS[woman && traits.brows === 'tupidas' ? 'arqueadas' : traits.brows];
   const jaw = BROWLINE + JAWS[traits.jaw];
   // La cabeza se inclina sobre el cuello; los hombros quedan quietos.
-  const head = (inner) => `<g transform="rotate(${traits.tilt} 60 84)">${inner}</g>`;
+  const build = traits.build;
+  const head = (inner) => `<g transform="rotate(${traits.tilt} 60 84)">${bendDrawing(inner, (x, y) => headPoint(build, x, y))}</g>`;
+  // Cada rasgo, con su tamaño. En una cabeza girada la nariz sobresale y la oreja del lado que no se ve desaparece.
+  const sized = (inner, x, y, kx, ky = kx, dx = 0, dy = 0) => `<g transform="translate(${(x + dx).toFixed(2)} ${(y + dy).toFixed(2)}) scale(${kx} ${ky}) translate(${-x} ${-y})">${inner}</g>`;
+  const ear = oval(37.500, 52, 4, 6, look.skin) + fine('M36 49C38.500 49.500 38.500 54 36.500 55', '#17202a80', 1.1);
+  const flipped = (inner) => `<g transform="matrix(-1 0 0 1 120 0)">${inner}</g>`;
+  const ears = (build.turn > -4 ? ear : '') + (build.turn < 4 ? flipped(ear) : '');
   return head(back + (HAIR_BACK[o.cut]?.(h) || ''))
     + (has('lanza') ? EXTRAS.lanza() : '')
     + p('M50 64L70 64L73 92L47 92Z', look.skin) + p('M49.500 73C55 83 66 83 71 73L72 88C65 93 55 93 48.500 88Z', '#17202a38', NOLINE) + etch('M49.500 73C55 83 66 83 71 73L72 88C65 93 55 93 48.500 88Z', 'g-buril2') + (woman ? mirror(fine('M53 84C54 88 56 91 58 93', '#17202a40')) : '')
     + WEAR[o.wear || 'uniforme'](look)
     + WORN.filter(has).map(x => EXTRAS[x](look)).join('')
     + p('M77 90C95 94 111 102 114 124L80 124C86 112 84 100 77 90Z', '#17202a2b', NOLINE) + etch('M77 90C95 94 111 102 114 124L80 124C86 112 84 100 77 90Z')
-    + head(mirror(oval(37.500, 52, 4, 6, look.skin) + fine('M36 49C38.500 49.500 38.500 54 36.500 55', '#17202a80', 1.1))
+    + head(ears
     + p(jaw, look.skin)
     // Volumen en dos pasadas de pincel: sombra lateral, sombra del pelo, pómulo y mentón.
     + p('M66 23C74 24 79.500 31 79.700 46L78.300 60C76 71 69 79 61.500 80.500C69 72 72 60 75 53C74 40 71 29 66 23Z', '#17202a22', NOLINE) + etch('M66 23C74 24 79.500 31 79.700 46L78.300 60C76 71 69 79 61.500 80.500C69 72 72 60 75 53C74 40 71 29 66 23Z')
@@ -172,10 +178,10 @@ function drawPerson(o) {
     + p('M41 42C44 32 52 29 60 29C68 29 76 32 79 42C74 36 67 34.500 60 34.500C53 34.500 46 36 41 42Z', '#17202a26', NOLINE)
     + p('M42 58C44 66 48 72 53 76C49 69 47 64 42 58Z', '#17202a1c', NOLINE) + etch('M42 58C44 66 48 72 53 76C49 69 47 64 42 58Z', 'g-buril2') + oval(52, 36.500, 6, 2.6, '#ffffff38', NOLINE) + oval(59, 78, 4, 1.6, '#ffffff2e', NOLINE)
     + mirror(oval(46.500, 60.500, 5, 3.2, woman ? '#e0604f4d' : '#d9644a30', NOLINE) + fine('M43.500 60.500L47 58.700M45 62.500L49.500 60.200', woman ? '#c8463c40' : '#b0503a30', 1))
-    + '<g class="eyes">' + mirror(shaped(white)) + iris(50.5) + iris(69.5) + mirror(shaped(lids) + p(browShape, brow, `stroke="${brow}" stroke-width=".8"`)) + '</g>'
-    + p(noseShade, '#17202a24', NOLINE) + line(nose, INK, 1.6) + light('M60.300 50L60.600 56', 1.3, '60')
-    + p(lips, teeth ? '#7a2a22' : lip, woman || teeth ? 'stroke-width="1"' : NOLINE) + (teeth ? p('M52.800 68C56 68.800 64 68.800 67.200 68C66.500 70.700 53.500 70.700 52.800 68Z', '#fffaf2', NOLINE) + mirror(fine('M47.500 62.500C47 66 48 69 49.500 71', '#17202a55', 1.1)) : '')
-    + line(smileLine, '#5b2420', woman ? 1.4 : 1.7) + fine(under, '#17202a50', 1.1) + (woman && !teeth ? light('M57.500 71.500L61 71.500', 1, '70') : '')
+    + '<g class="eyes">' + mirror(sized(shaped(white), 50.4, 49, build.eyes, build.eyes, -build.gap)) + iris(50.5 - build.gap) + iris(69.5 + build.gap) + mirror(sized(shaped(lids), 50.4, 49, build.eyes, build.eyes, -build.gap) + sized(p(browShape, brow, `stroke="${brow}" stroke-width=".8"`), 50, 42, 1, 1, -build.gap, -build.lift)) + '</g>'
+    + sized(p(noseShade, '#17202a24', NOLINE) + line(nose, INK, 1.6) + light('M60.300 50L60.600 56', 1.3, '60'), 60, 50, build.noseWide, build.noseLong, build.turn * .32)
+    + sized(p(lips, teeth ? '#7a2a22' : lip, woman || teeth ? 'stroke-width="1"' : NOLINE) + (teeth ? p('M52.800 68C56 68.800 64 68.800 67.200 68C66.500 70.700 53.500 70.700 52.800 68Z', '#fffaf2', NOLINE) + mirror(fine('M47.500 62.500C47 66 48 69 49.500 71', '#17202a55', 1.1)) : '')
+    + line(smileLine, '#5b2420', woman ? 1.4 : 1.7) + fine(under, '#17202a50', 1.1) + (woman && !teeth ? light('M57.500 71.500L61 71.500', 1, '70') : ''), 60, 69, build.mouth, 1, build.turn * .1, (build.noseLong - 1) * 9)
     + (has('arrugas') ? EXTRAS.arrugas() : '') + (has('cicatriz') ? EXTRAS.cicatriz() : '')
     + HAIR_TOP[o.cut || 'corto'](h) + strands(o.cut || 'corto') + (has('sienes') ? EXTRAS.sienes() : '')
     + (o.face || []).map(f => FACE[f](o.beard ? HAIR[o.beard] : h)).join('')

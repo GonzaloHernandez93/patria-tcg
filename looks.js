@@ -65,7 +65,7 @@ function lookOf(o) {
     list = [pick(keys(NOSES), next()), o.smile ? 'sonrisa' : pick(o.stern ? ['apretada', 'fina', 'ancha'] : ['fina', 'llena', 'ancha', 'media', 'chica'], next()), pick(keys(EYES), next()), o.stern ? pick(['fruncidas', 'rectas', 'tupidas'], next()) : pick(['tupidas', 'finas', 'arqueadas', 'rectas', 'caidas'], next()), pick(o.woman ? ['afilada', 'redonda', 'corta', 'larga'] : keys(JAWS), next()), next() % 7 - 3, next() % 3 - 1];
   }
   const [nose, mouth, eyes, brows, jaw, tilt, gaze] = list;
-  return { nose, mouth, eyes, brows, jaw, tilt:+tilt, gaze:+gaze };
+  return { nose, mouth, eyes, brows, jaw, tilt:+tilt, gaze:+gaze, build:buildOf(o, jaw) };
 }
 
 // ───────────── El pulso ─────────────
