@@ -229,18 +229,20 @@ function go(next) {
   });
   if (next !== 'game') state = null; // La partida queda guardada; también detiene el turno de la IA.
   if (next === 'packs') revealed = [];
+  if (next === 'trivia') triviaView = null;
   if (next === 'home') announceMedals();
   if (next === 'collection') draft = [...profile.decks[profile.leader]];
   renderScreen();
   syncMusic();
   scrollTo(0, 0);
+  if (next === 'home') takeUpdate();
 }
 
 function renderScreen() {
   const packs = packsAvailable();
   $('nav-packs').textContent = packs || '';
   renderSoundButton();
-  ({ home:renderHome, campaign:renderCampaign, collection:renderCollection, album:renderAlbum, medals:renderMedals, cup:renderCup, weekly:renderWeekly, packs:renderPacks, game:render })[screen]();
+  ({ home:renderHome, campaign:renderCampaign, collection:renderCollection, album:renderAlbum, medals:renderMedals, cup:renderCup, weekly:renderWeekly, trivia:renderTrivia, packs:renderPacks, game:render })[screen]();
   centerRoster();
 }
 
@@ -277,10 +279,12 @@ function renderHome() {
       <button class="home-link march-link" data-action="march"><span class="mini">${artFor('montonera')}</span><span><strong>La marcha</strong><small>${profile.march ? `En pausa: ${LEADERS[profile.march.leader].name}, rival ${profile.march.step}, con ${profile.march.health} de resistencia.` : `Duelos seguidos con ${l.name}, sin recuperar toda la resistencia.`} ${profile.best ? `Récord: ${plural(profile.best, 'rival', 'rivales')}` : 'Todavía sin récord'}</small></span></button>
       <button class="home-link" data-action="go" data-screen="cup"><span class="mini">${artFor('copa')}</span><span><strong>Torneo</strong><small>${cupSummary()}</small></span></button>
       <button class="home-link" data-action="duel"><span class="mini">${artFor('yatasto')}</span><span><strong>Dos jugadores</strong><small>Un duelo en este dispositivo, pasándoselo en cada turno</small></span></button>
+      <button class="home-link trivia-link" data-action="go" data-screen="trivia"><span class="mini">${artFor('escuelas')}</span><span><strong>Trivia del día</strong><small>${triviaSummary()}</small></span></button>
       <div class="home-shelf"><button class="shelf-link" data-action="go" data-screen="album"><span class="mini">${artFor('soldadas')}</span><span><strong>Álbum de uniones</strong><small>${profile.unions.length} de ${UNION_IDS.length} descubiertas</small></span></button>
       <button class="shelf-link" data-action="go" data-screen="medals"><span class="mini">${artFor('constitucion')}</span><span><strong>Logros</strong><small>${profile.medals.length} de ${MEDALS.length} conseguidos</small></span></button>
       <button class="shelf-link" data-action="tutorial"><span class="mini">${artFor('cartademayo')}</span><span><strong>Aprender a jugar</strong><small>${profile.learned ? 'Repetir el tutorial' : 'Tres lecciones cortas'}</small></span></button>
       <button class="shelf-link" data-action="progress"><span class="mini">${artFor('bandera')}</span><span><strong>Tu progreso</strong><small>Victorias, respaldo y otro dispositivo</small></span></button>${installLink()}</div>
+      <p class="game-version">Versión ${GAME_VERSION}</p>
     </section>`;
   shownLeader = l.id;
 }
@@ -585,7 +589,7 @@ function edgeMark(attacker, defender) {
 function forecastTag(unit) {
   const attacker = chosen && findUnit('player', chosen);
   if (!attacker || !canAttack('player', attacker)) return '';
-  if (unit.hidden) return '<span class="omen"><em class="tag">¿?</em></span>';
+  if (unit.hidden) return ''; // Una carta tapada no lleva ninguna marca.
   const r = forecast(attacker, unit);
   const tag = r.defenderFalls
     ? r.attackerFalls ? '<em class="tag">Empate</em>' : `<em class="tag good"><span class="${r.toDefender ? 'word' : ''}">Ganás${r.toDefender ? `</span> +${r.toDefender}` : '</span>'}</em>`
@@ -650,7 +654,7 @@ function renderUnit(unit, side) {
   const label = covered ? `Carta rival boca abajo, en ${guard ? 'defensa' : 'ataque'}` : `${c.name}, ${TRAITS[c.trait].name}, ataque ${s.attack}, defensa ${s.defense}, en ${guard ? 'defensa' : 'ataque'}${unit.hidden ? '. El rival todavía no la vio' : ''}`;
   return `<button class="${classes}" data-action="unit" data-side="${side}" data-uid="${unit.uid}" ${covered ? '' : `data-card="${unit.cardId}"`} aria-label="${label}">
     <span class="tile r-${covered ? 'C' : c.rarity[0]}">${covered ? '<span class="card-back"></span>' : `${artFor(unit.cardId).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}${traitBadge(c.trait)}${side === 'player' && unit.hidden ? '<i class="veil" title="El rival todavía no la vio"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.800L3.200 1.600 14.400 12.800 13.200 14ZM8 3.500C11.500 3.500 14 6 15.200 8C14.700 8.900 13.900 9.900 12.900 10.700L10.900 8.700C11.300 6.800 9.700 5 7.600 5.300L6 3.800C6.600 3.600 7.300 3.500 8 3.500ZM.8 8C1.400 6.900 2.400 5.800 3.700 4.900L5.300 6.600C4.500 8.900 6.700 11.200 9.100 10.500L10.500 11.900C6.500 13.500 2.600 11.200.8 8Z"/></svg></i>' : ''}`}</span>
-    <span class="plate">${covered ? '<b>?</b>' : `<strong>${shortName(c.name)}</strong><span><i class="atk ${guard ? 'off' : ''} ${tone(s.attack, c.attack)}">${s.attack}</i><i class="def ${guard ? '' : 'off'} ${tone(s.defense, c.defense)}">${s.defense}</i></span>`}</span>
+    <span class="plate ${covered ? 'blank' : ''}">${covered ? '' : `<strong>${shortName(c.name)}</strong><span><i class="atk ${guard ? 'off' : ''} ${tone(s.attack, c.attack)}">${s.attack}</i><i class="def ${guard ? '' : 'off'} ${tone(s.defense, c.defense)}">${s.defense}</i></span>`}</span>
     ${attackable ? forecastTag(unit) : side === 'ai' && myTurn() ? pickedEdge(unit) : ''}${side === 'player' && myTurn() && !aiming && baseUid !== unit.uid && picked.length ? makesTag(combines(unit)) : ''}</button>`;
 }
 
@@ -1418,6 +1422,8 @@ const ACTIONS = {
   tutorial: (d) => { closeModal(); startTutorial(Number(d.id) || 0); },
   progress: showProgress,
   daily: showDaily,
+  'trivia-pick': (d) => pickTrivia(Number(d.id)),
+  'trivia-next': nextTrivia,
   duel: showDuel,
   'duel-decks': (d) => { duelSetup.saved = d.id === '1'; showDuel(); },
   'duel-start': () => startDuel(),

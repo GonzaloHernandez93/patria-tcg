@@ -62,6 +62,8 @@ const MEDALS = [
   { id:'desafios', name:'Siempre a mano', text:'Ganá 10 desafíos del día. No hace falta que sean seguidos.', art:'asamblea', need:10, have: () => profile.dailies },
   { id:'prueba', name:'A prueba', text:'Ganá una de las pruebas de la semana.', art:'baterias', need:1, have: () => profile.weeks || profile.weekly.won.length },
   { id:'semanas', name:'Mes cumplido', text:'Ganá las tres pruebas en 4 semanas. No hace falta que sean seguidas.', art:'congreso', need:4, have: () => profile.weeks },
+  { id:'trivia', name:'Buena memoria', text:'Ganá 5 rondas de la trivia del día. No hace falta que sean seguidas.', art:'universidad', need:5, have: () => profile.rounds },
+  { id:'diez', name:'Diez felicitado', text:'Respondé bien las cinco preguntas de una trivia del día.', art:'escuelas', need:1, have: () => profile.perfects },
   { id:'coleccion', name:'Colección completa', text:'Conseguí las dos copias de todas las cartas.', art:'bandera', need: COLLECTIBLE.length * MAX_COPIES, have: () => COLLECTIBLE.length * MAX_COPIES - missingCopies().length },
   { id:'doradas', name:'Brillo propio', text:'Conseguí 10 cartas doradas.', art:'constitucion', need:10, have: () => profile.gold.length },
   { id:'ilesa', name:'Sin un rasguño', text:'Ganá una partida con toda la resistencia.', art:'andes', feat: (m) => m.player.health === m.player.maxHealth && !m.march },

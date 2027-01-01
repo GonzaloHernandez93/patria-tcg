@@ -46,6 +46,9 @@ function newProfile() {
     lastDaily: '', // Fecha del último desafío del día ganado.
     dailies: 0,  // Desafíos del día ganados.
     weekly: { key:'', won:[] }, // Pruebas ganadas de la semana (ver weekly.js).
+    trivia: { key:'', picks:[] }, // Ronda de trivia del día (ver trivia.js).
+    rounds: 0,   // Rondas de trivia ganadas.
+    perfects: 0, // Rondas con las cinco respuestas bien.
     weeks: 0,    // Semanas con las tres pruebas ganadas.
     tries: {}, choices: {},   // Derrotas en cada batalla de la campaña que falta ganar.
     march: null, // La marcha en pausa: { leader, step, health, last }.
@@ -94,6 +97,9 @@ function sanitizeProfile(saved) {
     base.dailies = count(saved.dailies);
     if (/^\d{4}-\d\d-\d\d$/.test(saved.weekly?.key) && Array.isArray(saved.weekly.won)) base.weekly = { key: saved.weekly.key, won: [0, 1, 2].filter(n => saved.weekly.won.includes(n)) };
     base.weeks = count(saved.weeks);
+    if (/^\d{4}-\d\d-\d\d$/.test(saved.trivia?.key) && Array.isArray(saved.trivia.picks) && saved.trivia.picks.length <= 5 && saved.trivia.picks.every(n => [0, 1, 2, 3].includes(n))) base.trivia = { key: saved.trivia.key, picks: [...saved.trivia.picks] };
+    base.rounds = count(saved.rounds);
+    base.perfects = count(saved.perfects);
     for (const { id } of CAMPAIGN) for (const key of [id, otherKey(id)]) if (count(saved.tries?.[key])) base.tries[key] = saved.tries[key];
     for (const { id } of CAMPAIGN) if (Array.isArray(saved.choices?.[id])) base.choices[id] = [0, 1].filter(n => saved.choices[id].includes(n));
     const m = saved.march;
