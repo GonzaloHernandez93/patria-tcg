@@ -634,8 +634,7 @@ function drawAim() {
   aim = shown;
   target.classList.add('aimed');
   if (state.tutorial) renderCoach();
-  const r = !unit.hidden && forecast(attacker, unit);
-  aimLine(unitEl(attacker.uid), target, !r ? '' : r.toAttacker ? 'bad' : r.defenderFalls && !r.attackerFalls ? 'good' : '');
+  aimLine(unitEl(attacker.uid), target);
 }
 
 function renderUnit(unit, side) {

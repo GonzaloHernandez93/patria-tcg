@@ -98,8 +98,8 @@ function drawFigure(o, trait, stance, seed) {
   const paper = trait === 'pluma' ? `<g transform="translate(${hx} ${hy}) rotate(-8)">${p('M-16 -14L15 -14L15 20L-16 20Z', C.white)}${line('M-10 -6L9 -6M-10 1L9 1M-10 8L5 8', C.grey, 2)}</g>` : '';
   const back = `<g class="arm-back">${paper}${arm([47, 92], [ex, ey + lift * .5], [hx, hy + lift * .5], 1, 6.5)}</g>`;
   const front = `<g class="arm"><g transform="translate(${gx + swing * .5} ${gy + lift}) rotate(${pose.tilt + swing * 1.5})">${WEAPONS[trait]()}</g>${arm([113, 91], [fx, fy + lift * .5], [gx + swing * .5, gy + lift], 1, 7.5)}</g>`;
-  // El retrato trae su propia lanza (extras): en la figura la reemplaza el arma.
-  const bust = drawPerson({ ...o, look:lookOf(o), extras: (o.extras || []).filter(x => x !== 'lanza') });
+  // El retrato trae su propia lanza (extras): en la figura la reemplaza el arma. La capa es solo del retrato.
+  const bust = drawPerson({ ...o, look:lookOf(o), extras: (o.extras || []).filter(x => x !== 'lanza').map(x => x === 'capa' ? 'charreteras' : x) });
   const upright = (inner) => `<g transform="rotate(${pose.lean} 80 142)">${inner}</g>`;
   return `${upright(back)}<g class="torso">${body}<g transform="translate(38 10) scale(.7) rotate(${-pose.lean * .6} 60 100)"><g clip-path="url(#clip-bust)">${bust}</g></g></g></g>${upright(front)}`;
 }

@@ -91,8 +91,6 @@ const FACE = {
 };
 
 const HATS = {
-  bicornio: (o) => p('M16 32C26 2 94 2 104 32C84 22 36 22 16 32Z', C.black) + line('M22 28C34 8 86 8 98 28', o.trim, 2.5) + cockade(60, 14),
-  morrion: (o) => p('M39 30L42 5C52 1 68 1 78 5L81 30Z', C.black) + p('M36 31C48 25 72 25 84 31C74 35 46 35 36 31Z', C.black) + box(41, 20, 38, 5, o.trim) + cockade(60, 11) + p('M57 6C55 -2 65 -2 63 6Z', C.red),
   gorra: (o) => p('M34 28C32 12 44 7 60 7C76 7 88 12 86 28Z', o.coat) + box(35, 22, 50, 7, o.trim) + p('M42 30C52 26 68 26 78 30C72 36 48 36 42 30Z', C.black),
   galera: () => p('M42 26L40 -4L80 -4L78 26Z', C.black) + oval(60, 26, 31, 5.5, C.black) + p('M41.500 17L78.500 17L78 24L42 24Z', C.grey),
   chambergo: (o) => p('M42 25C42 8 50 5 60 8C70 5 78 8 78 25Z', o.hatColor || C.brown) + oval(60, 26, 38, 7, o.hatColor || C.brown) + p('M42 18C52 22 68 22 78 18L78 24C68 27 52 27 42 24Z', C.red),
@@ -163,7 +161,7 @@ function drawPerson(o) {
     + (has('lanza') ? EXTRAS.lanza() : '')
     + p('M50 64L70 64L73 92L47 92Z', look.skin) + p('M49.500 73C55 83 66 83 71 73L72 88C65 93 55 93 48.500 88Z', '#17202a38', NOLINE) + (woman ? mirror(fine('M53 84C54 88 56 91 58 93', '#17202a40')) : '')
     + WEAR[o.wear || 'uniforme'](look)
-    + (o.extras || []).filter(x => ['charreteras', 'banda', 'medalla'].includes(x)).map(x => EXTRAS[x](look)).join('')
+    + WORN.filter(has).map(x => EXTRAS[x](look)).join('')
     + p('M77 90C95 94 111 102 114 124L80 124C86 112 84 100 77 90Z', '#17202a2b', NOLINE)
     + head(mirror(oval(37.500, 52, 4, 6, look.skin) + fine('M36 49C38.500 49.500 38.500 54 36.500 55', '#17202a80', 1.1))
     + p(jaw, look.skin)
@@ -178,7 +176,7 @@ function drawPerson(o) {
     + p(lips, teeth ? '#7a2a22' : lip, woman || teeth ? 'stroke-width="1"' : NOLINE) + (teeth ? p('M52.800 68C56 68.800 64 68.800 67.200 68C66.500 70.700 53.500 70.700 52.800 68Z', '#fffaf2', NOLINE) + mirror(fine('M47.500 62.500C47 66 48 69 49.500 71', '#17202a55', 1.1)) : '')
     + line(smileLine, '#5b2420', woman ? 1.4 : 1.7) + fine(under, '#17202a50', 1.1) + (woman && !teeth ? light('M57.500 71.500L61 71.500', 1, '70') : '')
     + (has('arrugas') ? EXTRAS.arrugas() : '') + (has('cicatriz') ? EXTRAS.cicatriz() : '')
-    + HAIR_TOP[o.cut || 'corto'](h) + strands(o.cut || 'corto')
+    + HAIR_TOP[o.cut || 'corto'](h) + strands(o.cut || 'corto') + (has('sienes') ? EXTRAS.sienes() : '')
     + (o.face || []).map(f => FACE[f](o.beard ? HAIR[o.beard] : h)).join('')
     + (has('aros') ? EXTRAS.aros() : '')
     + (has('flor') ? HATS.flor() : '')
@@ -269,19 +267,19 @@ const PEOPLE = {
   calfucura: { bg:C.sand, coat:C.brown, trim:C.white, wear:'poncho', skin:'c', hair:'g', cut:'largo', hat:'vincha', extras:['arrugas', 'lanza'], stern:1 },
   chapanay: { bg:C.sky, coat:C.sand, trim:C.wine, wear:'poncho', woman:1, skin:'c', cut:'trenza', hat:'chambergo', stern:1 },
   // Rivales de campaña que no son cartas
-  pezuela: { bg:C.wine, coat:C.navy, trim:C.red, hair:'g', cut:'entradas', face:['patillas'], extras:['charreteras', 'medalla', 'arrugas'], stern:1 },
-  lahera: { bg:C.teal, coat:C.white, trim:C.red, hair:'c', cut:'corto', face:['bigote'], hat:'bicornio', extras:['charreteras'], stern:1 },
-  omill: { bg:C.grey, coat:C.black, trim:C.wine, wear:'civil', cut:'entradas', face:['chuletas', 'bigote'], stern:1 },
-  posadas: { bg:C.cream, coat:C.white, trim:C.red, hair:'g', cut:'corto', hat:'bicornio', face:['patillas'], stern:1 },
-  tristan: { bg:C.wine, coat:C.white, trim:C.navy, skin:'b', cut:'volcado', face:['patillas'], extras:['charreteras'], stern:1 },
-  zabala: { bg:C.teal, coat:C.white, trim:C.green, hair:'r', cut:'corto', hat:'morrion', face:['bigote'] },
-  maroto: { bg:C.grey, coat:C.white, trim:C.red, cut:'corto', face:['bigote', 'chuletas'], hat:'gorra', stern:1 },
-  osorio: { bg:C.wine, coat:C.navy, trim:C.sand, hair:'g', cut:'entradas', extras:['charreteras', 'medalla', 'arrugas'], stern:1 },
-  laserna: { bg:C.cream, coat:C.red, trim:C.gold, hair:'c', cut:'entradas', face:['patillas'], extras:['charreteras', 'medalla'], hat:'bicornio' },
-  rondeau: { bg:C.leaf, coat:C.navy, trim:C.white, hair:'g', cut:'corto', face:['patillas'], extras:['charreteras'] },
-  senapereira: { bg:C.green, coat:C.navy, trim:C.sun, skin:'b', cut:'corto', face:['collar'], hat:'gorra', extras:['charreteras'] },
-  echague: { bg:C.sand, coat:C.wine, trim:C.sky, hair:'c', cut:'volcado', face:['chuletas'], extras:['charreteras'] },
-  trehouart: { bg:C.sky, coat:C.navy, trim:C.gold, hair:'r', cut:'entradas', face:['collar'], hat:'bicornio', extras:['charreteras'] },
+  pezuela: { bg:C.sun, coat:C.navy, trim:C.red, hair:'w', cut:'entradas', face:['patillas'], extras:['palmas', 'charreteras', 'cruz', 'placa', 'arrugas'], ribbon:C.wine, stern:1, motif:'aspa' },
+  lahera: { bg:C.teal, coat:C.white, trim:C.red, hair:'c', cut:'corto', face:['bigote', 'mosca'], hat:'bicornio', cockade:'roja', extras:['capa'], cape:C.navy, stern:1, motif:'cerros' },
+  omill: { bg:C.sand, coat:C.black, trim:C.wine, wear:'civil', cut:'entradas', face:['bigote', 'perilla'], extras:['sienes', 'reloj', 'arrugas'], stern:1, motif:'cerros' },
+  posadas: { bg:C.cream, coat:C.navy, trim:C.red, hair:'w', cut:'coleta', hat:'bicornio', cockade:'roja', extras:['galon', 'charreteras', 'arrugas'], stern:1, motif:'mar' },
+  tristan: { bg:C.navy, coat:C.white, trim:C.navy, skin:'b', cut:'cesar', face:['patillas'], extras:['palmas', 'charreteras', 'cruz'], ribbon:C.sky, stern:1, motif:'aspa' },
+  zabala: { bg:C.sky, coat:C.white, trim:C.green, hair:'r', cut:'corto', hat:'morrion', cockade:'roja', face:['bigote'], extras:['correaje', 'charreteras'], motif:'convento' },
+  maroto: { bg:C.sand, coat:C.white, trim:C.red, cut:'corto', face:['rusa'], hat:'chaco', cockade:'roja', extras:['correaje', 'charreteras'], stern:1, motif:'andes' },
+  osorio: { bg:C.green, coat:C.navy, trim:C.red, hair:'c', cut:'volcado', face:['chuletas'], extras:['charreteras', 'cordones', 'medalla'], stern:1, motif:'aspa' },
+  laserna: { bg:C.cream, coat:C.navy, trim:C.red, hair:'g', cut:'corto', face:['patillas'], extras:['galon', 'charreteras', 'banda', 'placa', 'arrugas'], sash:C.red, hat:'plumado', cockade:'roja', stern:1, motif:'andes' },
+  rondeau: { bg:C.leaf, coat:C.navy, trim:C.white, hair:'c', cut:'entradas', face:['patillas'], extras:['palmas', 'charreteras', 'banda', 'sienes'], motif:'murallas' },
+  senapereira: { bg:C.sun, coat:C.navy, trim:C.green, skin:'b', cut:'rizado', face:['collar'], hat:'marino', extras:['galon', 'charreteras', 'medalla'], flag:C.green, motif:'mar' },
+  echague: { bg:C.sand, coat:C.wine, trim:C.navy, hair:'c', cut:'volcado', face:['chuletas'], extras:['alamares', 'charreteras'], motif:'rio' },
+  trehouart: { bg:C.cream, coat:C.navy, trim:C.navy, hair:'r', cut:'entradas', face:['collar'], hat:'plumado', cockade:'francia', extras:['galon', 'charreteras', 'cruz'], ribbon:C.red, flag:C.navy, motif:'mar' },
   gaucho: { bg:C.leaf, coat:C.cream, trim:C.red, wear:'poncho', skin:'c', cut:'corto', face:['barba'], hat:'chambergo' },
 };
 
@@ -358,7 +356,7 @@ function artFor(id) {
   if (!artCache[id]) {
     const person = PEOPLE[id];
     const inner = person
-      ? `<rect x="-150" y="-30" width="420" height="180" fill="${person.bg}" stroke="none"/>` + BACKDROPS[CARD_LIBRARY[id]?.trait || (person.wear ? 'pluma' : 'sable')]() + VIG + `<g data-person>${drawPerson(person)}</g>` + `<rect x="-150" y="86" width="420" height="34" fill="url(#g-foot)" stroke="none"/>`
+      ? `<rect x="-150" y="-30" width="420" height="180" fill="${person.bg}" stroke="none"/>` + BACKDROPS[CARD_LIBRARY[id]?.trait || (person.wear ? 'pluma' : 'sable')]() + (MOTIFS[person.motif]?.(person) || '') + VIG + `<g data-person>${drawPerson(person)}</g>` + `<rect x="-150" y="86" width="420" height="34" fill="url(#g-foot)" stroke="none"/>`
       : illustrate(id) + VIG + '<rect x="-150" y="84" width="420" height="68" fill="url(#g-foot)" stroke="none"/>';
     artCache[id] = `<svg class="art" viewBox="0 0 120 120" aria-hidden="true" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round">${handDrawn(inner, .34, id.length * 977 + id.charCodeAt(0))}<rect x="-150" y="-30" width="420" height="180" fill="url(#g-paint)" stroke="none"/></svg>`;
   }

@@ -547,19 +547,19 @@ async function tween(el, ms, draw, ease = (p) => p) {
   draw(1);
 }
 
-let aim = null;    // Flecha de anticipo a la vista: { key, path, mood }.
+let aim = null;    // Flecha de anticipo a la vista: { key, path }.
 let loaded = null; // La que quedó apuntando al confirmar el ataque: se dispara sin volver a dibujarse.
 
 /** Anticipo mientras se elige a quién atacar. Crece una vez y queda quieta; al cambiar de rival, gira hacia él. */
-function aimLine(from, to, mood) {
+function aimLine(from, to) {
   const key = `${from.dataset.uid}>${to.dataset.uid}`;
   const path = route(from, to);
   const before = aim?.key.split('>')[0] === from.dataset.uid ? aim : null;
   const el = document.createElement('div');
-  el.className = `aim-line ${mood}`;
+  el.className = 'aim-line';
   el.innerHTML = arrowSvg();
   $('fx').append(el);
-  aim = { key, path, mood };
+  aim = { key, path };
   if (calm() || before?.key === key) return paintArrow(el, path, 0, 1);
   const mix = (p, q, k) => ({ x: p.x + (q.x - p.x) * k, y: p.y + (q.y - p.y) * k });
   const begin = performance.now();
@@ -589,7 +589,7 @@ async function showArrow(e) {
   skipping = false;
   const path = route(from, to);
   const el = document.createElement('div');
-  el.className = `strike-line ${ready ? ready.mood : e.side === 'ai' ? 'bad' : ''}`;
+  el.className = `strike-line ${e.side === 'ai' ? 'rival' : ''}`; // Las tuyas, amarillas; las del rival, rojas.
   el.innerHTML = arrowSvg();
   $('fx').append(el);
   if (calm()) {
