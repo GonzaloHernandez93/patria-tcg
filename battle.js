@@ -430,12 +430,14 @@ async function unionScene(e, isNew) {
   if (good) anim($('scene').querySelector('.burst'), [{ opacity:0, transform:'scale(.2) rotate(0)' }, { opacity:1, transform:'scale(1) rotate(40deg)', offset:.4 }, { opacity:.7, transform:'scale(1.1) rotate(80deg)' }], 1300);
   const card = unit && cardOf(unit.cardId);
   const s = unit && unitStats(unit);
+  const pair = result.querySelector('.pair');
+  if (pair && s) pair.outerHTML = statPair(s.attack, s.defense); // Los mismos números que el título, con terreno y mejoras.
   $('scene').querySelector('.scene-title').textContent = !unit ? '' : good ? `${card.name}: ${s.attack} / ${s.defense}` : `No combinan: queda ${card.name}`;
   await anim(result, [{ opacity:0, transform:'scale(.3)' }, { opacity:1, transform:'scale(1.12)', offset:.6 }, { opacity:1, transform:'none' }], 420);
   if (good && unit) {
     if (isNew) $('scene').querySelector('.scene-title').insertAdjacentHTML('beforeend', '<small>¡Unión descubierta!</small>');
     const figure = result.querySelector('.body');
-    anim(result.querySelector('.big-card'), [{ transform:'none' }, { transform:'translateX(-46%) rotate(-7deg)' }], 420);
+    anim(result.querySelector('.big-card'), [{ transform:'none' }, { transform:matchMedia('(max-aspect-ratio:3/4)').matches ? 'translateY(-70%) rotate(-4deg)' : 'translateX(-80%) rotate(-5deg)' }], 420);
     await anim(figure, [{ opacity:0, transform:'translateY(14%) scale(.4)' }, { opacity:1, transform:'translateY(-4%) scale(1.05)', offset:.7 }, { opacity:1, transform:'none' }], 480);
     each(pose(figure, 'arm'), turn(0, -42, -24), 420);
   }

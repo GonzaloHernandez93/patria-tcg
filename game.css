@@ -1144,3 +1144,21 @@ body::before{background:linear-gradient(#9fd0eab8,#8ac2e3b8),url(assets/fondos/l
   #screen-trivia .page-head{margin-bottom:14px;gap:10px}.quiz-steps li{width:36px;height:36px}.quiz-end{padding:16px}.quiz-score b{font-size:64px}.quiz-end>.card{margin:0 auto}.quiz-review li{padding:12px;gap:12px}.quiz-review .mini{width:58px;height:58px}}
 
 .plate.blank{visibility:hidden}
+
+/* ───────────── Letra agrandada en el celular ───────────── */
+/* ATQ y DEF nunca se encogen debajo del número. En la mano, si no entran, se ocultan; en la carta grande pasan arriba. */
+.pair small{flex:none}
+.hand-row .pair i{flex-wrap:wrap;align-content:flex-end;max-height:calc(1.35em + 6px);min-height:0;gap:0 2px;padding-inline:1px;overflow:hidden;white-space:nowrap}
+.big-face.card{container-type:inline-size}
+@container (max-width:270px){.big-face .pair i{flex-direction:column;align-items:center;gap:0;padding-block:3px 2px;line-height:1.05}.big-face .pair small{display:block;font-size:11px;line-height:1.1}}
+@media(max-width:599px){
+  .health-block{width:max-content;min-width:112px}
+  .match-buttons :is(.quiet-button,.main-button){min-width:min-content;white-space:normal}.match-buttons .quiet-button{flex:0 1 auto}.match-buttons .main-button{flex:1 0 min-content}
+  .terrain{white-space:nowrap}
+}
+/* En vertical, la unión se ve entera: la carta arriba y las figuras debajo. */
+@media(max-aspect-ratio:3/4){
+  .union{--bw:min(41vw,20.5vh)}
+  .union .big-face .trait{display:none}.union .big-face .card-top{justify-content:center;text-align:center}.union .big-face strong{font-size:12.5px;overflow-wrap:normal}
+  .union-result .body{left:calc(var(--bw)*-.74);top:calc(var(--bw)*-.26)}
+}

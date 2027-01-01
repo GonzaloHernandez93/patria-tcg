@@ -79,7 +79,7 @@ STRANDS.rodete = STRANDS.rulos = STRANDS.trenzas = STRANDS.raya;
 const strands = (cut) => STRANDS[cut] ? light(STRANDS[cut][0], 1.6, '4d') + fine(STRANDS[cut][1], '#0000004d', 1.3) : '';
 
 const FACE = {
-  patillas: (h) => mirror(p('M37 48L38 66C41 72 46 72 48 69L44 58L43 50Z', h) + fine('M41 53L42 66M44 60L45 68', '#ffffff30', 1.1)),
+  patillas: (h) => mirror(p('M37 40C36.300 52 37 60.500 39.300 65.500C41.500 70 47 70.500 49.300 67.300C45.500 64 42.300 58 40.600 40Z', h, 'stroke-width="2"') + fine('M39.300 52C39.600 58 40.800 63 43 66.500M41.300 56C42.300 60.500 43.800 63.700 46 66', '#ffffff30', 1.1)),
   chuletas: (h) => mirror(p('M37 46L38 66C42 77 51 77 54 71C50 69 47 64 44 52Z', h) + fine('M41 53L43 68M44 62L49 72', '#ffffff30', 1.1)),
   bigote: (h) => p('M47 67C51 61 57 61 60 64C63 61 69 61 73 67C68 69 63 68 60 67C57 68 52 69 47 67Z', h) + fine('M50 66C53 64.500 56 64.500 58 65.500M62 65.500C64 64.500 67 64.500 70 66', '#ffffff40', 1),
   barba: (h) => p('M37 48C37 76 48 91 60 91C72 91 83 76 83 48C80 60 75 63 68 62C64 60 56 60 52 62C45 63 40 60 37 48Z', h) + fine('M42 60C43 70 47 78 53 84M46 67C48 75 52 81 57 86M60 78L60 88M74 67C72 75 68 81 63 86M78 60C77 70 73 78 67 84', '#ffffff2b', 1.2) + line('M54 69Q60 72 66 69', '#d98873', 3) + fine('M54 68.500Q60 70 66 68.500', '#5b2a20', 1.2),
@@ -142,7 +142,7 @@ function drawPerson(o) {
   const woman = o.wear === 'vestido' || o.woman;
   const has = (x) => o.extras?.includes(x);
   const covered = o.hat && !['peineton', 'flor', 'lazo'].includes(o.hat);
-  const brow = o.hair === 'w' ? HAIR.g : h;
+  const brow = o.brow || (o.hair === 'w' ? HAIR.g : h);
   const lip = o.skin === 'd' ? '#9c4436' : woman ? '#c8463c' : '#c07a62';
   const traits = lookOf(o);
   const back = o.hat === 'peineton' ? HATS.peineton(look) : '';
@@ -150,12 +150,13 @@ function drawPerson(o) {
   const [nose, noseShade] = NOSES[traits.nose], [lips, smileLine, under, teeth] = MOUTHS[traits.mouth];
   const g = traits.gaze * 1.1;
   const shaped = (inner) => `<g transform="translate(50.400 49) rotate(${turn}) scale(${wide} ${tall}) translate(-50.400 -49)">${inner}</g>`;
-  const iris = (x) => dot(x + g, 48.900, 2.6, IRIS[o.hair || 'n'], NOLINE) + dot(x + g, 48.900, 1.35, INK, NOLINE) + dot(x + g + 1, 47.900, .8, C.white, NOLINE);
+  const iris = (x) => dot(x + g, 48.900, 2.6, o.iris || IRIS[o.hair || 'n'], NOLINE) + dot(x + g, 48.900, 1.35, INK, NOLINE) + dot(x + g + 1, 47.900, .8, C.white, NOLINE);
   const white = p('M44.800 49.300C46.500 45.600 53 45.200 55.400 49.600C52.500 52.300 47.500 52.300 44.800 49.300Z', '#fffaf2', 'stroke-width="1"');
   const lids = (lid ? p('M44 48.800C46.500 44.600 53.300 44.300 56 49C52.500 47 47.500 46.800 44 48.800Z', look.skin, 'stroke-width="1"') : '') + line(lid ? 'M44 49C47 46.700 53 46.700 56 49.300' : 'M44 49.200C46.300 45 53.300 44.600 56 49.400', INK, woman ? 2.3 : 1.9)
     + (woman ? line('M44.300 48.600L41.800 46.900M45.400 47.200L43.500 45', INK, 1.3) : '') + fine('M45.500 45C48 42.900 52.500 42.900 55 45.200', '#17202a70', 1) + fine('M46.500 53.500C49 54.700 52 54.600 54 53.500', '#17202a45', 1);
   const browShape = BROWS[woman && traits.brows === 'tupidas' ? 'arqueadas' : traits.brows];
-  const jaw = BROWLINE + JAWS[traits.jaw];
+  const bald = o.cut === 'canas';
+  const jaw = (bald ? BALD : BROWLINE) + JAWS[traits.jaw];
   // La cabeza se inclina sobre el cuello; los hombros quedan quietos.
   const build = traits.build;
   const head = (inner) => `<g transform="rotate(${traits.tilt} 60 84)">${bendDrawing(inner, (x, y) => headPoint(build, x, y))}</g>`;
@@ -175,14 +176,14 @@ function drawPerson(o) {
     // Volumen en dos pasadas de pincel: sombra lateral, sombra del pelo, pómulo y mentón.
     + p('M66 23C74 24 79.500 31 79.700 46L78.300 60C76 71 69 79 61.500 80.500C69 72 72 60 75 53C74 40 71 29 66 23Z', '#17202a22', NOLINE) + etch('M66 23C74 24 79.500 31 79.700 46L78.300 60C76 71 69 79 61.500 80.500C69 72 72 60 75 53C74 40 71 29 66 23Z')
     + p('M74 54C72 60 70 64 71 70C75 66 78 60 79 52Z', '#17202a1c', NOLINE)
-    + p('M41 42C44 32 52 29 60 29C68 29 76 32 79 42C74 36 67 34.500 60 34.500C53 34.500 46 36 41 42Z', '#17202a26', NOLINE)
+    + (bald ? '' : p('M41 42C44 32 52 29 60 29C68 29 76 32 79 42C74 36 67 34.500 60 34.500C53 34.500 46 36 41 42Z', '#17202a26', NOLINE))
     + p('M42 58C44 66 48 72 53 76C49 69 47 64 42 58Z', '#17202a1c', NOLINE) + etch('M42 58C44 66 48 72 53 76C49 69 47 64 42 58Z', 'g-buril2') + oval(52, 36.500, 6, 2.6, '#ffffff38', NOLINE) + oval(59, 78, 4, 1.6, '#ffffff2e', NOLINE)
     + mirror(oval(46.500, 60.500, 5, 3.2, woman ? '#e0604f4d' : '#d9644a30', NOLINE) + fine('M43.500 60.500L47 58.700M45 62.500L49.500 60.200', woman ? '#c8463c40' : '#b0503a30', 1))
     + '<g class="eyes">' + mirror(sized(shaped(white), 50.4, 49, build.eyes, build.eyes, -build.gap)) + iris(50.5 - build.gap) + iris(69.5 + build.gap) + mirror(sized(shaped(lids), 50.4, 49, build.eyes, build.eyes, -build.gap) + sized(p(browShape, brow, `stroke="${brow}" stroke-width=".8"`), 50, 42, 1, 1, -build.gap, -build.lift)) + '</g>'
     + sized(p(noseShade, '#17202a24', NOLINE) + line(nose, INK, 1.6) + light('M60.300 50L60.600 56', 1.3, '60'), 60, 50, build.noseWide, build.noseLong, build.turn * .32)
     + sized(p(lips, teeth ? '#7a2a22' : lip, woman || teeth ? 'stroke-width="1"' : NOLINE) + (teeth ? p('M52.800 68C56 68.800 64 68.800 67.200 68C66.500 70.700 53.500 70.700 52.800 68Z', '#fffaf2', NOLINE) + mirror(fine('M47.500 62.500C47 66 48 69 49.500 71', '#17202a55', 1.1)) : '')
     + line(smileLine, '#5b2420', woman ? 1.4 : 1.7) + fine(under, '#17202a50', 1.1) + (woman && !teeth ? light('M57.500 71.500L61 71.500', 1, '70') : ''), 60, 69, build.mouth, 1, build.turn * .1, (build.noseLong - 1) * 9)
-    + (has('arrugas') ? EXTRAS.arrugas() : '') + (has('cicatriz') ? EXTRAS.cicatriz() : '')
+    + (has('surcos') ? EXTRAS.surcos() : '') + (has('arrugas') ? EXTRAS.arrugas() : '') + (has('cicatriz') ? EXTRAS.cicatriz() : '')
     + HAIR_TOP[o.cut || 'corto'](h) + strands(o.cut || 'corto') + (has('sienes') ? EXTRAS.sienes() : '')
     + (o.face || []).map(f => FACE[f](o.beard ? HAIR[o.beard] : h)).join('')
     + (has('aros') ? EXTRAS.aros() : '')
@@ -198,94 +199,94 @@ const HAT_LIGHT = {
 };
 
 const PEOPLE = {
-  sanmartin: { bg:C.sun, coat:C.navy, trim:C.red, face:['patillas'], cut:'volcado', extras:['charreteras', 'medalla'], stern:1 },
-  belgrano: { bg:C.sky, coat:C.navy, trim:C.white, hair:'c', cut:'volcado', face:['patillas'], extras:['charreteras', 'banda'] },
-  guemes: { bg:C.red, coat:C.cream, trim:C.gold, face:['barba'], cut:'volcado', extras:['charreteras', 'lanza'] },
+  sanmartin: { bg:C.sun, coat:C.navy, trim:C.red, face:['patillas'], cut:'revuelto', extras:['charreteras', 'medalla'], stern:1 },
+  belgrano: { bg:C.sky, coat:C.navy, trim:C.white, hair:'c', cut:'bucles', extras:['charreteras', 'banda'] },
+  guemes: { bg:C.red, coat:C.cream, trim:C.gold, face:['barba'], cut:'revuelto', extras:['charreteras', 'lanza'] },
   azurduy: { bg:C.leaf, coat:C.red, trim:C.white, skin:'b', cut:'raya', woman:1, extras:['charreteras', 'medalla'], stern:1 },
-  brown: { bg:C.teal, coat:C.navy, trim:C.gold, hair:'j', cut:'corto', face:['patillas'], extras:['charreteras'] },
-  artigas: { bg:C.sand, coat:C.navy, trim:C.red, hair:'c', cut:'entradas', face:['patillas'], stern:1 },
-  lopez: { bg:C.leaf, coat:C.red, trim:C.white, wear:'poncho', hair:'c', cut:'corto', face:['patillas'] },
-  quiroga: { bg:C.sun, coat:C.green, trim:C.gold, cut:'rizado', face:['collar'], stern:1, extras:['charreteras'] },
-  paz: { bg:C.sky, coat:C.navy, trim:C.navy, hair:'c', cut:'volcado', face:['patillas'] },
-  rosas: { bg:C.red, coat:C.navy, trim:C.gold, hair:'c', cut:'volcado', face:['patillas'], extras:['charreteras', 'banda'], sash:C.red, stern:1 },
-  sarmiento: { bg:C.cream, coat:C.black, trim:C.white, wear:'civil', hair:'g', cut:'calvo', stern:1, extras:['arrugas'] },
-  urquiza: { bg:C.sand, coat:C.navy, trim:C.gold, cut:'entradas', face:['patillas'], extras:['charreteras', 'banda'] },
-  lavalle: { bg:C.sky, coat:C.sky, trim:C.white, hair:'b', cut:'corto', face:['collar', 'bigote'], extras:['charreteras'] },
-  rivadavia: { bg:C.sand, coat:C.wine, trim:C.white, wear:'civil', cut:'rizado', skin:'b', face:['patillas'] },
-  varela: { bg:C.leaf, coat:C.black, trim:C.white, wear:'civil', cut:'volcado', face:['patillas'] },
-  rodriguez: { bg:C.sand, coat:C.black, trim:C.gold, hair:'g', cut:'entradas', extras:['charreteras', 'arrugas'], face:['patillas'] },
-  lamadrid: { bg:C.sun, coat:C.black, trim:C.gold, hair:'j', cut:'volcado', face:['collar', 'bigote'], extras:['charreteras'] },
-  delcarril: { bg:C.sky, coat:C.black, trim:C.white, wear:'civil', hair:'w', cut:'entradas', extras:['arrugas'], face:['collar'] },
-  cruzvarela: { bg:C.red, coat:C.navy, trim:C.white, wear:'civil', hair:'n', cut:'entradas', face:['patillas'] },
-  penaloza: { bg:C.sun, coat:C.cream, trim:C.red, wear:'poncho', cut:'corto', skin:'b', face:['bigote'], hat:'vincha' },
-  dorrego: { bg:C.leaf, coat:C.navy, trim:C.red, cut:'volcado', face:['patillas'], extras:['charreteras'], smile:1 },
-  ibarra: { bg:C.sand, coat:C.navy, trim:C.red, skin:'c', cut:'corto', extras:['charreteras', 'banda'], sash:C.red, stern:1 },
+  brown: { bg:C.teal, coat:C.navy, trim:C.gold, hair:'j', cut:'receso', face:['patillas'], extras:['charreteras'] },
+  artigas: { bg:C.sand, coat:C.navy, trim:C.red, hair:'c', cut:'entradas', stern:1, extras:['surcos'] },
+  lopez: { bg:C.leaf, coat:C.red, trim:C.white, wear:'poncho', hair:'c', cut:'receso', face:['patillas'] },
+  quiroga: { bg:C.sun, coat:C.green, trim:C.gold, cut:'bucles', face:['collar'], stern:1, extras:['charreteras'] },
+  paz: { bg:C.sky, coat:C.navy, trim:C.navy, hair:'c', cut:'ondeado', },
+  rosas: { bg:C.red, coat:C.navy, trim:C.gold, hair:'c', cut:'revuelto', face:['patillas'], extras:['charreteras', 'banda'], sash:C.red, stern:1 },
+  sarmiento: { bg:C.cream, coat:C.black, trim:C.white, wear:'civil', hair:'g', cut:'canas', brow:'#6d6964', iris:'#4a3a2e', stern:1, extras:['surcos', 'lazo'] },
+  urquiza: { bg:C.sand, coat:C.navy, trim:C.gold, cut:'ondeado', extras:['charreteras', 'banda'] },
+  lavalle: { bg:C.sky, coat:C.sky, trim:C.white, hair:'b', cut:'corto', face:['barba'], extras:['charreteras'] },
+  rivadavia: { bg:C.sand, coat:C.wine, trim:C.white, wear:'civil', cut:'receso', skin:'b', face:['patillas'] },
+  varela: { bg:C.leaf, coat:C.black, trim:C.white, wear:'civil', cut:'ondeado', face:['patillas'] },
+  rodriguez: { bg:C.sand, coat:C.black, trim:C.gold, hair:'g', cut:'receso', extras:['charreteras', 'surcos'], face:['patillas'] },
+  lamadrid: { bg:C.sun, coat:C.black, trim:C.gold, hair:'j', cut:'volcado', face:['rusa', 'bigote'], extras:['charreteras'] },
+  delcarril: { bg:C.sky, coat:C.black, trim:C.white, wear:'civil', hair:'w', cut:'ondeado', extras:['surcos'], face:['collar'] },
+  cruzvarela: { bg:C.red, coat:C.navy, trim:C.white, wear:'civil', hair:'n', cut:'receso', face:['patillas'] },
+  penaloza: { bg:C.sun, coat:C.cream, trim:C.red, wear:'poncho', cut:'bucles', skin:'b', face:['bigote', 'mosca'], hat:'vincha' },
+  dorrego: { bg:C.leaf, coat:C.navy, trim:C.red, cut:'entradas', face:['patillas'], extras:['charreteras'], smile:1 },
+  ibarra: { bg:C.sand, coat:C.navy, trim:C.red, skin:'b', cut:'corto', extras:['charreteras', 'banda'], sash:C.red, stern:1, face:['patillas'] },
   acha: { bg:C.sky, coat:C.sand, trim:C.white, face:['barba'], hat:'gorra', cut:'corto' },
-  avellaneda: { bg:C.red, coat:C.navy, trim:C.white, wear:'civil', hair:'n', cut:'rizado', face:['patillas'] },
-  mariquita: { bg:C.sky, coat:C.wine, trim:C.white, wear:'vestido', hair:'c', cut:'rulos', hat:'lazo', extras:['aros'], smile:1 },
+  avellaneda: { bg:C.red, coat:C.navy, trim:C.white, wear:'civil', hair:'n', cut:'bucles', face:['patillas'] },
+  mariquita: { bg:C.sky, coat:C.wine, trim:C.white, wear:'vestido', hair:'c', cut:'rizos', hat:'lazo', extras:['aros'], smile:1 },
   ezcurra: { bg:C.sand, coat:C.red, trim:C.white, wear:'vestido', cut:'rodete', hat:'peineton', extras:['aros', 'flor'] },
-  mansilla: { bg:C.teal, coat:C.black, trim:C.gold, cut:'rizado', face:['patillas'], extras:['charreteras', 'medalla'] },
-  bustos: { bg:C.leaf, coat:C.navy, trim:C.gold, hair:'n', cut:'rizado', face:['chuletas', 'bigote'], extras:['charreteras'], skin:'b' },
-  heredia: { bg:C.sky, coat:C.wine, trim:C.gold, hair:'c', cut:'volcado', face:['patillas'], extras:['charreteras', 'banda'] },
-  moreno: { bg:C.sun, coat:C.black, trim:C.white, wear:'civil', cut:'rizado', skin:'b' },
-  saavedra: { bg:C.red, coat:C.navy, trim:C.gold, hair:'g', cut:'entradas', face:['patillas'], extras:['charreteras', 'arrugas'] },
-  castelli: { bg:C.sky, coat:C.brown, trim:C.white, wear:'civil', hair:'c', cut:'corto', face:['patillas'] },
-  monteagudo: { bg:C.leaf, coat:C.navy, trim:C.white, wear:'civil', skin:'c', cut:'rizado' },
-  alberdi: { bg:C.cream, coat:C.black, trim:C.white, wear:'civil', hair:'c', cut:'entradas' },
-  mitre: { bg:C.sand, coat:C.black, trim:C.gold, hair:'c', cut:'entradas', face:['barba'], extras:['banda'] },
-  pueyrredon: { bg:C.sky, coat:C.navy, trim:C.gold, hair:'c', cut:'rizado', face:['patillas'], extras:['charreteras', 'banda'] },
-  alvear: { bg:C.sun, coat:C.navy, trim:C.red, hair:'c', cut:'volcado', face:['patillas'], extras:['charreteras', 'banda'] },
+  mansilla: { bg:C.teal, coat:C.black, trim:C.gold, cut:'ondeado', face:['patillas'], extras:['charreteras', 'medalla'] },
+  bustos: { bg:C.leaf, coat:C.navy, trim:C.gold, hair:'n', cut:'bucles', face:['chuletas', 'bigote'], extras:['charreteras'], skin:'b' },
+  heredia: { bg:C.sky, coat:C.wine, trim:C.gold, hair:'c', cut:'revuelto', face:['patillas'], extras:['charreteras', 'banda'] },
+  moreno: { bg:C.sun, coat:C.black, trim:C.white, wear:'civil', cut:'bucles', skin:'b', face:['patillas'] },
+  saavedra: { bg:C.red, coat:C.navy, trim:C.gold, hair:'g', cut:'ondeado', face:['patillas'], extras:['charreteras', 'surcos'] },
+  castelli: { bg:C.sky, coat:C.brown, trim:C.white, wear:'civil', hair:'c', cut:'bucles', face:['patillas'] },
+  monteagudo: { bg:C.leaf, coat:C.navy, trim:C.white, wear:'civil', skin:'c', cut:'receso' },
+  alberdi: { bg:C.cream, coat:C.black, trim:C.white, wear:'civil', hair:'c', cut:'ondeado', face:['collar'] },
+  mitre: { bg:C.sand, coat:C.black, trim:C.gold, hair:'c', cut:'ondeado', face:['barba'], extras:['banda'] },
+  pueyrredon: { bg:C.sky, coat:C.navy, trim:C.gold, hair:'c', cut:'bucles', face:['patillas'], extras:['charreteras', 'banda'] },
+  alvear: { bg:C.sun, coat:C.navy, trim:C.red, hair:'c', cut:'revuelto', face:['patillas'], extras:['charreteras', 'banda'] },
   macacha: { bg:C.red, coat:C.teal, trim:C.white, wear:'vestido', cut:'rulos', extras:['aros'], skin:'b' },
   remedios: { bg:C.sun, coat:C.navy, trim:C.white, wear:'mandil', woman:1, skin:'d', cut:'rodete', hat:'panuelo', extras:['aros'] },
-  cespedes: { bg:C.sand, coat:C.brown, trim:C.white, wear:'mandil', woman:1, hair:'g', cut:'raya', hat:'cofia', extras:['arrugas'], stern:1 },
+  cespedes: { bg:C.sand, coat:C.brown, trim:C.white, wear:'mandil', woman:1, hair:'g', cut:'raya', hat:'cofia', extras:['surcos'], stern:1 },
   pedraza: { bg:C.leaf, coat:C.navy, trim:C.red, woman:1, skin:'b', cut:'trenzas', hat:'morrion', extras:['charreteras'] },
-  echevarria: { bg:C.sun, coat:C.sky, trim:C.white, wear:'vestido', hair:'c', cut:'rodete', extras:['aros'], smile:1 },
-  cuenca: { bg:C.wine, coat:C.white, trim:C.gold, wear:'vestido', cut:'rulos', hat:'flor', extras:['aros'] },
-  camila: { bg:C.sky, coat:C.white, trim:C.grey, wear:'vestido', cut:'raya', extras:['aros'] },
+  echevarria: { bg:C.sun, coat:C.sky, trim:C.white, wear:'vestido', hair:'c', cut:'rizos', extras:['aros'], smile:1 },
+  cuenca: { bg:C.wine, coat:C.white, trim:C.gold, wear:'vestido', cut:'rizos', hat:'flor', extras:['aros'] },
+  camila: { bg:C.cream, coat:C.white, trim:C.grey, wear:'vestido', cut:'raya', extras:['aros'] },
   manuelita: { bg:C.leaf, coat:C.red, trim:C.gold, wear:'vestido', cut:'rodete', hat:'flor', extras:['aros'], smile:1 },
-  manso: { bg:C.sun, coat:C.wine, trim:C.white, wear:'civil', woman:1, hair:'g', cut:'raya', extras:['arrugas'], stern:1 },
-  gorriti: { bg:C.teal, coat:C.black, trim:C.grey, wear:'vestido', hair:'w', cut:'rodete', extras:['aros', 'arrugas'] },
+  manso: { iris:'#4a3324', brow:'#77736d', bg:C.sun, coat:C.wine, trim:C.white, wear:'civil', woman:1, hair:'g', cut:'ondeado', extras:['surcos'], stern:1 },
+  gorriti: { bg:C.teal, coat:C.black, trim:C.grey, wear:'vestido', hair:'w', cut:'rodete', extras:['aros', 'surcos'] },
   chacha: { bg:C.red, coat:C.brown, trim:C.sun, wear:'poncho', woman:1, skin:'b', cut:'trenzas', hat:'vincha', extras:['cicatriz'], stern:1 },
-  escalada: { bg:C.cream, coat:C.sky, trim:C.white, wear:'vestido', hair:'c', cut:'rulos', extras:['aros'] },
+  escalada: { bg:C.cream, coat:C.sky, trim:C.white, wear:'vestido', hair:'c', cut:'rizos', extras:['aros'] },
   meneses: { bg:C.leaf, coat:C.navy, trim:C.red, woman:1, skin:'b', hair:'c', cut:'trenza', hat:'gorra' },
   delfina: { bg:C.sand, coat:C.red, trim:C.gold, woman:1, hair:'r', cut:'suelto', hat:'chambergo', extras:['charreteras'] },
   rosende: { bg:C.sky, coat:C.green, trim:C.white, wear:'vestido', hair:'c', cut:'ondas', face:['anteojos'] },
   moro: { bg:C.leaf, coat:C.wine, trim:C.sand, wear:'vestido', skin:'b', cut:'raya', hat:'rebozo' },
   ares: { bg:C.red, coat:C.green, trim:C.sun, wear:'poncho', woman:1, skin:'b', hair:'c', cut:'trenza', hat:'chambergo', stern:1 },
   // Sumados en la 4.7.0
-  arenales: { bg:C.teal, coat:C.navy, trim:C.red, hair:'n', cut:'volcado', face:['patillas'], extras:['charreteras', 'banda', 'cicatriz'], sash:C.red, stern:1 },
-  warnes: { bg:C.leaf, coat:C.navy, trim:C.gold, hair:'c', cut:'corto', face:['barba'], extras:['charreteras', 'banda'] },
+  arenales: { bg:C.teal, coat:C.navy, trim:C.red, hair:'n', cut:'revuelto', face:['patillas'], extras:['charreteras', 'banda', 'cicatriz'], sash:C.red, stern:1 },
+  warnes: { bg:C.leaf, coat:C.navy, trim:C.gold, hair:'c', cut:'entradas', face:['barba'], extras:['charreteras', 'banda'] },
   lasheras: { bg:C.sky, coat:C.navy, trim:C.red, cut:'corto', face:['chuletas', 'bigote'], hat:'bicornio', extras:['charreteras', 'medalla'], stern:1 },
-  necochea: { bg:C.red, coat:C.navy, trim:C.white, hair:'c', cut:'rizado', face:['bigote', 'patillas'], extras:['charreteras', 'cicatriz'] },
-  bouchard: { bg:C.teal, coat:C.black, trim:C.sun, hair:'n', cut:'volcado', face:['patillas'], extras:['charreteras'], stern:1 },
+  necochea: { bg:C.red, coat:C.navy, trim:C.white, hair:'c', cut:'bucles', face:['bigote', 'patillas'], extras:['charreteras', 'cicatriz'] },
+  bouchard: { bg:C.teal, coat:C.black, trim:C.sun, hair:'n', cut:'bucles', face:['patillas'], extras:['charreteras'], stern:1 },
   falucho: { bg:C.sun, coat:C.navy, trim:C.red, skin:'d', cut:'corto', hat:'morrion', extras:['medalla'], stern:1 },
   cabral: { bg:C.sand, coat:C.navy, trim:C.red, skin:'c', cut:'corto', hat:'morrion', smile:1 },
   tenorio: { bg:C.leaf, coat:C.navy, trim:C.white, woman:1, skin:'d', cut:'raya', hat:'gorra', stern:1 },
-  paso: { bg:C.cream, coat:C.brown, trim:C.white, wear:'civil', hair:'g', cut:'entradas', face:['patillas'], extras:['arrugas'] },
-  laprida: { bg:C.sky, coat:C.wine, trim:C.white, wear:'civil', hair:'n', cut:'corto', face:['patillas', 'bigote'] },
-  lopezyplanes: { bg:C.sun, coat:C.green, trim:C.white, wear:'civil', hair:'n', cut:'rizado', face:['patillas'], smile:1 },
-  esteban: { bg:C.wine, coat:C.black, trim:C.white, wear:'civil', hair:'n', cut:'volcado', face:['collar'] },
-  eduarda: { bg:C.sand, coat:C.navy, trim:C.white, wear:'vestido', hair:'n', cut:'rodete', hat:'flor', extras:['aros'], smile:1 },
-  paula: { bg:C.leaf, coat:C.brown, trim:C.cream, wear:'vestido', hair:'w', cut:'raya', hat:'rebozo', hatColor:C.wine, extras:['arrugas'], smile:1 },
+  paso: { bg:C.cream, coat:C.brown, trim:C.white, wear:'civil', hair:'g', cut:'receso', face:['patillas'], extras:['surcos'] },
+  laprida: { bg:C.sky, coat:C.wine, trim:C.white, wear:'civil', hair:'n', cut:'ondeado', face:['patillas', 'bigote'] },
+  lopezyplanes: { bg:C.sun, coat:C.green, trim:C.white, wear:'civil', hair:'n', cut:'bucles', face:['patillas'], smile:1 },
+  esteban: { bg:C.wine, coat:C.black, trim:C.white, wear:'civil', hair:'n', cut:'ondeado', face:['collar'] },
+  eduarda: { bg:C.sand, coat:C.navy, trim:C.white, wear:'vestido', hair:'n', cut:'rizos', hat:'flor', extras:['aros'], smile:1 },
+  paula: { bg:C.cream, coat:C.brown, trim:C.cream, wear:'vestido', hair:'g', cut:'rodete', brow:'#85817a', iris:'#5a3a22', hatColor:C.wine, extras:['surcos', 'manton'] },
   felipevarela: { bg:C.sun, coat:C.wine, trim:C.cream, wear:'poncho', hair:'c', cut:'corto', face:['bigote', 'patillas'], hat:'chambergo', hatColor:C.cream, stern:1 },
   andresito: { bg:C.leaf, coat:C.red, trim:C.sky, skin:'c', cut:'largo', hat:'vincha', extras:['charreteras', 'lanza'] },
-  ramirez: { bg:C.sand, coat:C.red, trim:C.gold, hair:'r', cut:'volcado', face:['patillas'], extras:['charreteras', 'lanza'], stern:1 },
+  ramirez: { bg:C.sand, coat:C.red, trim:C.gold, hair:'n', cut:'volcado', face:['patillas'], extras:['charreteras', 'lanza'], stern:1 },
   loreto: { bg:C.teal, coat:C.green, trim:C.cream, wear:'vestido', cut:'rulos', hat:'mantilla', extras:['aros'] },
-  calfucura: { bg:C.sand, coat:C.brown, trim:C.white, wear:'poncho', skin:'c', hair:'g', cut:'largo', hat:'vincha', extras:['arrugas', 'lanza'], stern:1 },
+  calfucura: { iris:'#4a3324', brow:'#77736d', bg:C.sand, coat:C.brown, trim:C.white, wear:'poncho', skin:'c', hair:'g', cut:'largo', hat:'vincha', extras:['surcos', 'lanza'], stern:1 },
   chapanay: { bg:C.sky, coat:C.sand, trim:C.wine, wear:'poncho', woman:1, skin:'c', cut:'trenza', hat:'chambergo', stern:1 },
   // Rivales de campaña que no son cartas
-  pezuela: { bg:C.sun, coat:C.navy, trim:C.red, hair:'w', cut:'entradas', face:['patillas'], extras:['palmas', 'charreteras', 'cruz', 'placa', 'arrugas'], ribbon:C.wine, stern:1 },
+  pezuela: { bg:C.sun, coat:C.navy, trim:C.red, hair:'w', cut:'receso', face:['patillas'], extras:['palmas', 'charreteras', 'cruz', 'placa', 'surcos'], ribbon:C.wine, stern:1 },
   lahera: { bg:C.teal, coat:C.white, trim:C.red, hair:'c', cut:'corto', face:['bigote', 'mosca'], hat:'bicornio', cockade:'roja', extras:['capa'], cape:C.navy, stern:1 },
-  omill: { bg:C.sand, coat:C.black, trim:C.wine, wear:'civil', cut:'entradas', face:['bigote', 'perilla'], extras:['sienes', 'reloj', 'arrugas'], stern:1 },
-  posadas: { bg:C.cream, coat:C.navy, trim:C.red, hair:'w', cut:'coleta', hat:'bicornio', cockade:'roja', extras:['galon', 'charreteras', 'arrugas'], stern:1 },
-  tristan: { bg:C.navy, coat:C.white, trim:C.navy, skin:'b', cut:'cesar', face:['patillas'], extras:['palmas', 'charreteras', 'cruz'], ribbon:C.sky, stern:1 },
+  omill: { bg:C.sand, coat:C.black, trim:C.wine, wear:'civil', cut:'entradas', face:['bigote', 'perilla'], extras:['sienes', 'reloj', 'surcos'], stern:1 },
+  posadas: { bg:C.cream, coat:C.navy, trim:C.red, hair:'w', cut:'coleta', hat:'bicornio', cockade:'roja', extras:['galon', 'charreteras', 'surcos'], stern:1 },
+  tristan: { bg:C.navy, coat:C.white, trim:C.navy, skin:'b', cut:'revuelto', face:['patillas'], extras:['palmas', 'charreteras', 'cruz'], ribbon:C.sky, stern:1 },
   zabala: { bg:C.sky, coat:C.white, trim:C.green, hair:'r', cut:'corto', hat:'morrion', cockade:'roja', face:['bigote'], extras:['correaje', 'charreteras'] },
   maroto: { bg:C.sand, coat:C.white, trim:C.red, cut:'corto', face:['rusa'], hat:'chaco', cockade:'roja', extras:['correaje', 'charreteras'], stern:1 },
-  osorio: { bg:C.green, coat:C.navy, trim:C.red, hair:'c', cut:'volcado', face:['chuletas'], extras:['charreteras', 'cordones', 'medalla'], stern:1 },
-  laserna: { bg:C.cream, coat:C.navy, trim:C.red, hair:'g', cut:'corto', face:['patillas'], extras:['galon', 'charreteras', 'banda', 'placa', 'arrugas'], sash:C.red, hat:'plumado', cockade:'roja', stern:1 },
-  rondeau: { bg:C.leaf, coat:C.navy, trim:C.white, hair:'c', cut:'entradas', face:['patillas'], extras:['palmas', 'charreteras', 'banda', 'sienes'] },
+  osorio: { bg:C.green, coat:C.navy, trim:C.red, hair:'c', cut:'ondeado', face:['patillas'], extras:['charreteras', 'cordones', 'medalla'], stern:1 },
+  laserna: { bg:C.cream, coat:C.navy, trim:C.red, hair:'g', cut:'corto', face:['patillas'], extras:['galon', 'charreteras', 'banda', 'placa', 'surcos'], sash:C.red, hat:'plumado', cockade:'roja', stern:1 },
+  rondeau: { bg:C.leaf, coat:C.navy, trim:C.white, hair:'c', cut:'receso', face:['patillas'], extras:['palmas', 'charreteras', 'banda', 'sienes'] },
   senapereira: { bg:C.sun, coat:C.navy, trim:C.green, skin:'b', cut:'rizado', face:['collar'], hat:'marino', extras:['galon', 'charreteras', 'medalla'] },
-  echague: { bg:C.sand, coat:C.wine, trim:C.navy, hair:'c', cut:'volcado', face:['chuletas'], extras:['alamares', 'charreteras'] },
+  echague: { bg:C.sand, coat:C.wine, trim:C.navy, hair:'c', cut:'revuelto', face:['patillas'], extras:['alamares', 'charreteras'] },
   trehouart: { bg:C.cream, coat:C.navy, trim:C.navy, hair:'r', cut:'entradas', face:['collar'], hat:'plumado', cockade:'francia', extras:['galon', 'charreteras', 'cruz'], ribbon:C.red },
   gaucho: { bg:C.leaf, coat:C.cream, trim:C.red, wear:'poncho', skin:'c', cut:'corto', face:['barba'], hat:'chambergo' },
 };
