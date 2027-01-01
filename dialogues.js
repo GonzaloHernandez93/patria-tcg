@@ -35,16 +35,51 @@ const DIALOGUES = {
     last:"Devolvemos el gobierno a quien corresponde. Y nosotras, a casa con la frente alta." },
 };
 
+// La segunda vuelta: acá 'h' es quien antes era el rival.
+const OTHER_DIALOGUES = {
+  laspiedras: { talk:[['r', "La loma está rodeada, Posadas. No hace falta que muera más gente."], ['h', "Tengo cañones, altura y soldados de línea. Ustedes tienen cuchillos atados a una caña."], ['r', "Y a todo un pueblo detrás."]],
+    last:"Cierren las puertas de Montevideo. Esto recién empieza." },
+  tucuman1812: { talk:[['h', "Estudiamos juntos en España, Manuel. Sabés que los números no mienten."], ['r', "Sé contar. Por eso no cuento solo a los soldados."], ['h', "Entonces nos vemos en la ciudad."]],
+    last:"Denles agua a los prisioneros. Fuimos compañeros antes que enemigos." },
+  sanlorenzo1813: { talk:[['h', "Dos columnas, tambor y bandera. Subimos, cargamos víveres y volvemos."], ['r', "¡Granaderos, ahora!"], ['h', "¡Formen cuadro! ¡Nadie corre hacia el río!"]],
+    last:"Carguen los víveres. Y a esos jinetes, no los subestimen nunca más." },
+  ayohuma: { talk:[['h', "Los cañones primero. Después, la infantería por el costado."], ['r', "Tiren lo que quieran. El agua va a llegar igual."], ['h', "Que nadie apunte a las mujeres. Esto lo resuelve la artillería."]],
+    last:"Ganamos el día. Con esa gente, no sé si alcanza." },
+  villar: { talk:[['h', "Una hacienda y treinta fusiles. Antes del mediodía terminamos."], ['r', "Antes del mediodía su bandera va a ser mía."], ['h', "Cuiden al abanderado. Creo que habla en serio."]],
+    last:"La bandera vuelve con nosotros. Hoy, al menos." },
+  chacabuco: { talk:[['h', "Me faltan batallones. Los míos todavía vienen desde el sur."], ['r', "Por eso no vamos a esperar a que lleguen."], ['h', "Aguanten en el cerro. Cada hora vale un regimiento."]],
+    last:"Manden aviso a Santiago: la cuesta es nuestra." },
+  salta1817: { talk:[['h', "Gané batallas contra Napoleón. Acá no encuentro ni a quién enfrentar."], ['r', "Nos encuentra todas las noches, general."], ['h', "Hoy salgo yo a buscarlos."]],
+    last:"Denle de comer a la caballada. Mañana se adelanta." },
+  maipu: { talk:[['h', "Hace dos semanas corrían. ¿De dónde sacó este ejército?"], ['r', "Es el mismo, Osorio. Solo que ahora es de día."], ['h', "A la loma. Que vengan ellos a subirla."]],
+    last:"Ahora sí: a Santiago, antes de que vuelvan a juntarse." },
+  cepeda1820: { talk:[['h', "Carretas adelante, cañones atrás. Por ahí no pasa nadie."], ['r', "¿Y quién le dijo que íbamos a entrar por adelante?"], ['h', "Den vuelta esos cañones. ¡Rápido!"]],
+    last:"El gobierno sigue en pie. Ahora hay que lograr que lo quieran." },
+  juncal: { talk:[['h', "Si llega la otra división, lo tenemos entre dos fuegos."], ['r', "Si llega. El viento opina distinto."], ['h', "Entonces peleamos con lo que hay. ¡Anclas arriba!"]],
+    last:"Recojan a los náufragos, de los dos lados." },
+  latablada1829: { talk:[['h', "Los Llanos enteros a caballo, Paz. A ver qué dice su plano."], ['r', "Dice que va a cargar por la derecha. Y después otra vez por la derecha."], ['h', "¡Lanzas, entonces! Que corrija el plano."]],
+    last:"Díganle al manco que los Llanos también saben de geometría." },
+  caaguazu: { talk:[['h', "La caballería de ellos huye. ¡Síganla!"], ['r', "Sí. Sígala, general."], ['h', "Alto. Con Paz, nada es lo que parece."]],
+    last:"No los seguimos. Por eso ganamos." },
+  obligado1845: { talk:[['h', "Corten las cadenas bajo el fuego si hace falta. Hay que pasar."], ['r', "Pasen. Y miren bien esa barranca: el río es largo."], ['h', "Todos los cañones a estribor."]],
+    last:"Pasamos. Cuenten los heridos antes de festejar." },
+  caseros: { talk:[['h', "Le enseñé a mandar, Urquiza. Veo que aprendió."], ['r', "También aprendí cuándo hay que irse, don Juan Manuel."], ['h', "Eso todavía no me toca a mí decidirlo. Ni a usted."]],
+    last:"Que vuelva a Entre Ríos. Y que nadie lo moleste en el camino." },
+  catamarca1862: { talk:[['h', "Doblen la guardia. Algo pasa en la calle."], ['r', "Pasa que se terminó, Omill."], ['h', "Las voces no son de soldados. ¿Quiénes son?"]],
+    last:"Trancá esa puerta. Y mañana, quizás, haya que escuchar." },
+};
+
 let onTap = null; // Mientras hay un diálogo, un toque o una tecla lo hace avanzar en lugar de saltear la escena.
 
 /** Conversación antes de una batalla. Termina al leer la última línea o al saltearla. */
-async function talkScene(mission) {
-  const { talk } = DIALOGUES[mission.id];
-  const names = { h: LEADERS[mission.hero].name, r: rivalName(mission) };
+async function talkScene(mission, other = false) {
+  const { talk } = (other ? OTHER_DIALOGUES : DIALOGUES)[mission.id];
+  const [mine, foe] = other ? [mission.rival, mission.hero] : [mission.hero, mission.rival];
+  const names = { h: fighterName(mine), r: fighterName(foe) };
   let skipped = false;
   onTap = (skip) => { skipped ||= skip === true; }; // Mientras la escena aparece ya se puede saltar.
   await openScene(`<div class="backdrop">${groundFor(mission.terrain)}</div><p class="talk-title">${mission.title}<small>Diálogo inventado para el juego</small></p>
-    <div class="talker h">${figureFor(mission.hero, undefined, 'calm')}</div><div class="talker r"><div class="mirror">${figureFor(mission.rival, undefined, 'calm')}</div></div>
+    <div class="talker h">${figureFor(mine, undefined, 'calm')}</div><div class="talker r"><div class="mirror">${figureFor(foe, undefined, 'calm')}</div></div>
     <div class="bubble"><div role="status"><strong></strong><p></p></div><div class="bubble-foot"><button class="quiet-button" data-action="skip-talk">Saltar diálogo</button><span>Tocá para seguir</span></div></div>`, 'talk');
   const scene = $('scene');
   const run = sceneRun;

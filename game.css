@@ -1097,3 +1097,8 @@ body::before{background:linear-gradient(#9fd0eab8,#8ac2e3b8),url(assets/fondos/l
 @media(max-width:680px){.reveal .slot:last-child:nth-child(odd){width:min(48%,190px)}}
 .card.gilded:not(.missing){background:url(assets/fondos/oro.webp) 50%/cover,#e9b02e}
 .card.gilded:not(.missing) .card-art{outline:2px solid #fff3c4;outline-offset:-4px}
+
+/* Segunda vuelta de la campaña */
+.side-tabs{margin-bottom:20px;width:fit-content;justify-self:start}.match-date{margin:-4px 0 8px;font-weight:700;font-size:15px}.side-tabs button{min-height:46px;padding:0 20px;font:400 18px/1 var(--slab)}
+.new-dot{display:inline-block;width:10px;height:10px;margin-left:9px;border:2px solid var(--ink);border-radius:50%;background:var(--red,#d93a2b);vertical-align:1px}
+@media(max-width:700px){.side-tabs{display:flex;width:auto;justify-self:stretch}.side-tabs button{flex:1;padding:0 8px;font-size:17px}}

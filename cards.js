@@ -469,3 +469,38 @@ const CHOICES = {
     { name:'Entrar vestidas de hombre', real:'Según la tradición', text:'Llegan de noche hasta el cuartel sin que las reconozcan.', trap:'emboscada', hp:-1500 },
     { name:'Sumar a más vecinas', text:'Van puerta por puerta. Omill se entera y refuerza la guardia.', hp:2500, foe:1000 }],
 };
+
+// La segunda vuelta: cada batalla desde el otro lado, con un mazo prestado. Quien en la campaña era protagonista es ahora el rival y ya tomó la decisión que tomó en la historia.
+//   health: resistencia del rival. fate: qué fue de quien jugás, solo con datos confirmados.
+const OTHER_SIDE = {
+  laspiedras: { level:'normal', health:10000, intro:"Artigas avanza sobre Montevideo con paisanos mal armados. Salís a cerrarle el paso en una loma de Las Piedras.",
+    fate:"Capituló en el campo de batalla y quedó prisionero con cientos de sus hombres." },
+  tucuman1812: { level:'dificil', health:8000, intro:"Venís persiguiendo al ejército que se retira desde Jujuy. Te dicen que Belgrano se detuvo en Tucumán.",
+    fate:"Firmó la capitulación de Salta al año siguiente. En 1824 fue virrey interino del Perú por unas semanas." },
+  sanlorenzo1813: { level:'dificil', health:5500, intro:"Remontás el Paraná en busca de víveres. En la barranca hay un convento que parece vacío.",
+    fate:"Los relatos cuentan que San Martín lo trató con generosidad después del combate." },
+  ayohuma: { level:'normal', health:9000, intro:"El Ejército del Norte te espera en la pampa de Ayohuma. Tenés mejor artillería y el terreno alto.",
+    fate:"Fue virrey del Perú desde 1816 hasta 1821, cuando sus propios oficiales lo obligaron a renunciar." },
+  villar: { level:'dificil', health:4500, intro:"Padilla está lejos y la hacienda de El Villar parece indefensa. Entrás con tu columna y te sale al cruce su mujer.",
+    fate:"Siguió peleando en el Alto Perú: en 1817 todavía mandaba tropas realistas en la región. De su vida después se sabe poco." },
+  chacabuco: { level:'dificil', health:6500, intro:"Un ejército entero apareció de este lado de los Andes. Con lo que lograste juntar, tenés que frenarlo en la cuesta.",
+    fate:"Volvió a España. En 1839 firmó el Convenio de Vergara, que cerró la guerra civil en el norte de ese país. Murió en Chile." },
+  salta1817: { level:'dificil', health:12000, intro:"Ocupaste Jujuy y Salta con veteranos de Europa. Pero cada partida que sale a buscar comida vuelve más chica.",
+    fate:"Fue el último virrey del Perú en ejercer el mando. Cayó prisionero en Ayacucho, en 1824." },
+  maipu: { level:'dificil', health:8000, intro:"En Cancha Rayada los dispersaste de noche. Si ganás otra vez, Santiago vuelve a ser tuya.",
+    fate:"Logró salir de Chile. Murió en La Habana en 1819." },
+  cepeda1820: { level:'dificil', health:12500, intro:"Sos el Director Supremo. Las provincias marchan contra el gobierno y formás detrás de las carretas, junto a la cañada.",
+    fate:"Volvió al Uruguay. En 1828 fue su primer gobernador, de manera provisoria." },
+  juncal: { level:'dificil', health:11000, intro:"Tu división baja por el río Uruguay para encerrar a Brown. Una tormenta acaba de desordenar las dos líneas.",
+    fate:"Cayó prisionero en Juncal. Más tarde fue ministro de Marina y de Guerra del Brasil." },
+  latablada1829: { level:'normal', health:10000, intro:"Entraste en Córdoba mientras Paz te buscaba en otra parte. Ahora vuelve, con cañones y una infantería que no se mueve.",
+    fate:"Volvió a enfrentar a Paz en 1830 y perdió otra vez. Lo asesinaron en Barranca Yaco en 1835." },
+  caaguazu: { level:'normal', health:9500, intro:"Tenés más hombres y más experiencia. Paz armó un ejército de correntinos en pocos meses y te espera del otro lado del río.",
+    fate:"Gobernó Santa Fe hasta 1851. Después fue ministro de Guerra y Marina de la Confederación." },
+  obligado1845: { level:'dificil', health:9000, intro:"Comandás la división francesa. Entre tu flota y el Paraná hay tres cadenas sobre barcazas y baterías en la barranca.",
+    fate:"Llegó al grado más alto de su marina: fue nombrado almirante de Francia en 1869." },
+  caseros: { level:'dificil', health:11000, intro:"Gobernaste Buenos Aires durante dos décadas. Hoy tu mejor general viene a buscarte con el ejército más grande que se vio en estas tierras.",
+    fate:"Renunció esa misma tarde y se embarcó hacia Inglaterra. Vivió en Southampton hasta su muerte, en 1877." },
+  catamarca1862: { level:'dificil', health:11500, intro:"No reconocés la elección y te quedaste con el gobierno de Catamarca. Esta noche hay demasiado silencio frente al cuartel.",
+    fate:"Tuvo que dejar el gobierno. Según una versión, escapó a Tucumán." },
+};

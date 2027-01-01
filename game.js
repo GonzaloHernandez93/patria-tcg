@@ -129,7 +129,7 @@ function showRules() {
     ['Quién empieza', 'Empezás vos, pero no podés atacar en tu primer turno.'],
     ['Agotamiento', `Si el mazo no alcanza para completar la mano, perdés ${FATIGUE} de resistencia, y ${FATIGUE} más cada turno siguiente. Unir muchas cartas gasta el mazo más rápido.`],
     ['Mazos y sobres', `Cada protagonista tiene su mazo de ${DECK_SIZE} cartas, con hasta ${MAX_COPIES} copias de cada una. Una victoria da 1 sobre; con calificación S, 2; la primera vez que ganás una batalla de campaña, 1 más. Cada dos derrotas recibís 1.`],
-    ['Campaña', 'Tiene dos bifurcaciones: con terminar un camino alcanza para seguir, y el otro queda abierto. Antes de cada batalla elegís cómo encararla; cada opción trae una ventaja y un riesgo. «Así fue» señala lo que se hizo de verdad; cuando las fuentes no coinciden o es una tradición, la etiqueta lo dice. Las otras opciones son una licencia del juego.'],
+    ['Campaña', 'Tiene dos bifurcaciones: con terminar un camino alcanza para seguir, y el otro queda abierto. Antes de cada batalla elegís cómo encararla; cada opción trae una ventaja y un riesgo. «Así fue» señala lo que se hizo de verdad; cuando las fuentes no coinciden o es una tradición, la etiqueta lo dice. Las otras opciones son una licencia del juego. Cada batalla ganada se puede jugar después del otro lado, con un mazo prestado.'],
     ['Mazos sugeridos', 'En «Mazos», el juego puede armarte uno según cómo te guste jugar: al ataque, a la defensiva, con grandes uniones o con efectos propios. Usa solo cartas que tenés y no cambia nada hasta que lo guardás.'],
     ['Desafío del día', `Un duelo con personaje, mazo, terreno y regla especial, que cambia cada día. Se puede intentar las veces que quieras; la primera victoria del día suma ${DAILY_PACKS} sobres.`],
     ['Pruebas de la semana', `Tres duelos con una regla en contra, que cambian cada lunes. En la primera te prestan el mazo; en las otras dos usás tu protagonista y el tuyo. Cada una se puede intentar las veces que quieras y da ${WEEKLY_PACKS} sobre más la primera vez. Si ganás las tres, te llevás una carta dorada.`],
@@ -257,7 +257,7 @@ function renderHome() {
     <div class="hero">
       <div class="hero-portrait" data-fresh="${shownLeader !== l.id}">${artFor(l.id)}</div>
       <div class="hero-copy">
-        ${saved ? `<button class="resume" data-action="resume"><span><strong>Continuar partida</strong><small>${mission ? mission.title : saved.daily ? 'Desafío del día' : saved.weekly ? `Prueba de la semana, «${WEEKLY_RULES[saved.weekly.rule].name}»` : saved.cup ? `Torneo, ${CUP_ROUNDS[saved.cup.round].toLowerCase()}` : saved.duel ? 'Dos jugadores' : AI_LEVELS[saved.level]}: ${saved.player.name} (${saved.player.health}) contra ${saved.ai.name} (${saved.ai.health}), turno ${saved.player.turnCount}</small></span><b>→</b></button>` : ''}
+        ${saved ? `<button class="resume" data-action="resume"><span><strong>Continuar partida</strong><small>${mission ? `${mission.title}${saved.other ? ', del otro lado' : ''}` : saved.daily ? 'Desafío del día' : saved.weekly ? `Prueba de la semana, «${WEEKLY_RULES[saved.weekly.rule].name}»` : saved.cup ? `Torneo, ${CUP_ROUNDS[saved.cup.round].toLowerCase()}` : saved.duel ? 'Dos jugadores' : AI_LEVELS[saved.level]}: ${saved.player.name} (${saved.player.health}) contra ${saved.ai.name} (${saved.ai.health}), turno ${saved.player.turnCount}</small></span><b>→</b></button>` : ''}
         <div class="hero-name"><p class="hero-title">${l.title}</p><h1>${l.name}</h1><p class="hero-years">${l.years} · ${l.place}</p></div>
         <p class="hero-bio">${l.bio}</p>
         <p class="power-box"><b>${l.power.name}</b> <span>Poder, una vez por partida.</span><br>${l.power.text} <button class="text-button" data-action="preview-power">Ver el ataque</button></p>
@@ -271,7 +271,7 @@ function renderHome() {
     </div>
     <section class="roster-band" aria-labelledby="roster-title"><h2 id="roster-title">Elegí a tu personaje</h2>${roster()}</section>
     <section class="home-links" aria-label="Modos y colección">
-      <button class="home-link campaign-link" data-action="go" data-screen="campaign"><span class="mini">${artFor('cruce')}</span><span><strong>Campaña</strong><small>${profile.done.length} de ${CAMPAIGN.length} batallas ganadas, de 1811 a 1862</small></span></button>
+      <button class="home-link campaign-link" data-action="go" data-screen="campaign"><span class="mini">${artFor('cruce')}</span><span><strong>Campaña</strong><small>${profile.done.length} de ${CAMPAIGN.length} batallas ganadas, de 1811 a 1862${profile.other.length ? `. Del otro lado, ${profile.other.length}` : nextOther() ? '. Se abrió «Del otro lado»' : ''}</small></span></button>
       <button class="home-link weekly-link" data-action="go" data-screen="weekly"><span class="mini">${widen(artFor('baterias'))}</span><span><strong>Pruebas de la semana</strong><small>${weeklySummary()}</small></span></button>
       <button class="home-link daily-link" data-action="daily"><span class="mini">${artFor(dailyChallenge().hero)}</span><span><strong>Desafío del día</strong><small>${DAILY_RULES[dailyChallenge().rule].name}. ${dailyDone() ? 'Ganado: mañana hay otro' : !collectionDone() ? `Ganalo y sumá ${DAILY_PACKS} sobres` : 'Todavía sin ganar'}</small></span></button>
       <button class="home-link march-link" data-action="march"><span class="mini">${artFor('montonera')}</span><span><strong>La marcha</strong><small>${profile.march ? `En pausa: ${LEADERS[profile.march.leader].name}, rival ${profile.march.step}, con ${profile.march.health} de resistencia.` : `Duelos seguidos con ${l.name}, sin recuperar toda la resistencia.`} ${profile.best ? `Récord: ${plural(profile.best, 'rival', 'rivales')}` : 'Todavía sin récord'}</small></span></button>
@@ -287,8 +287,28 @@ function renderHome() {
 
 const roster = () => `<div class="roster" role="group" aria-label="Protagonista">${LEADER_IDS.map(id => `<button data-action="leader" data-id="${id}" aria-pressed="${id === profile.leader}"><span class="face">${artFor(id)}</span><b>${shortName(LEADERS[id].name)}</b></button>`).join('')}</div>`;
 
+let otherView = false; // Qué vuelta de la campaña se está mirando.
+const sideTabs = () => !profile.done.length ? '' : `<div class="tabs side-tabs" role="group" aria-label="Vuelta de la campaña"><button data-action="side" data-id="0" aria-pressed="${!otherView}">La campaña</button><button data-action="side" data-id="1" aria-pressed="${otherView}">Del otro lado${nextOther() && !otherView ? '<i class="new-dot" title="Hay batallas para jugar"></i>' : ''}</button></div>`;
+/** La segunda vuelta: las mismas batallas, jugadas con quien antes era el rival. */
+function renderOther() {
+  $('screen-campaign').innerHTML = `${sideTabs()}<div class="page-head"><div><h1>Del otro lado</h1><p>Toda batalla tuvo otra mitad. Jugás con quien era tu rival y con su mazo; enfrente tenés a quien llevaste en la campaña, que ya tomó la decisión que tomó en la historia. Se abre cada batalla que ganás. ${missingGold().length || !collectionDone() ? 'Cada cinco victorias, una carta dorada.' : ''}</p></div><p class="tally"><b>${profile.other.length}</b> de ${CAMPAIGN.length}</p></div>
+    <ol class="missions">${CAMPAIGN.map(otherCard).join('')}</ol>`;
+}
+function otherCard(m, i) {
+  const open = profile.done.includes(m.id);
+  const done = profile.other.includes(m.id);
+  const side = OTHER_SIDE[m.id];
+  const choice = CHOICES[m.id][realChoice(m)];
+  return `<li class="mission ${done ? 'done' : open ? 'next' : 'locked'}"><b class="milestone" aria-hidden="true">${done ? '<svg viewBox="0 0 16 16"><path d="M2 8.500L6 12.500 14 3.500"/></svg>' : i + 1}</b><span class="versus" aria-hidden="true"><span class="ground">${widen(artFor(m.terrain))}</span><span class="bust">${artFor(m.rival)}</span><span class="bust foe">${artFor(m.hero)}</span></span><div>
+        <h2>${m.title}</h2><p class="mission-date">${m.date}. Jugás con ${rivalName(m)}</p>${open ? `<p>${side.intro}</p>
+        ${done ? `<p class="outcome"><b>Qué fue de ${shortName(rivalName(m))}:</b> ${side.fate}</p>` : ''}
+        <p class="mission-meta">${LEADERS[m.hero].name} eligió «${choice.name}». Resistencia rival: ${side.health + (choice.hp || 0)}. ${AI_LEVELS[side.level]}. ${m.allies ? `Empieza con ${alliesNames(m)} en el campo.` : ''}</p>` : ''}</div>
+        ${open ? `<div class="mission-actions"><button class="${done ? 'quiet-button' : 'main-button'}" data-action="mission" data-id="otro:${m.id}">${done ? 'Repetir' : 'Combatir'} <span class="sr-only">${m.title}, del otro lado</span></button>${otherHelpButton(m)}</div>` : `<span class="lock">Ganá ${m.title} en la campaña</span>`}</li>`;
+}
+const otherHelpButton = (m) => otherHelp(m.id) ? `<button class="quiet-button" data-action="mission" data-id="otro:${m.id}:facil">Con menos resistencia rival</button>` : '';
 function renderCampaign() {
-  $('screen-campaign').innerHTML = `<div class="page-head"><div><h1>Campaña</h1><p>Quince combates, de 1811 a 1862, con dos bifurcaciones y una decisión antes de cada batalla. Jugás con quien estuvo al mando y con el mazo que le armaste.</p></div><p class="tally"><b>${profile.done.length}</b> de ${CAMPAIGN.length}</p></div>
+  if (otherView && profile.done.length) return renderOther();
+  $('screen-campaign').innerHTML = `${sideTabs()}<div class="page-head"><div><h1>Campaña</h1><p>Quince combates, de 1811 a 1862, con dos bifurcaciones y una decisión antes de cada batalla. Jugás con quien estuvo al mando y con el mazo que le armaste.</p></div><p class="tally"><b>${profile.done.length}</b> de ${CAMPAIGN.length}</p></div>
     ${CAMPAIGN_MAP.map(step => step.paths
       ? `<section class="fork"><header><h2>${step.title}</h2><p>${step.text}</p></header><div class="fork-paths">${step.paths.map(p => `<div class="fork-path"><h3>${p.name}<small>${p.missions.filter(id => profile.done.includes(id)).length} de ${p.missions.length}</small></h3>${missionList(p.missions)}</div>`).join('')}</div></section>`
       : missionList(step.missions)).join('')}`;
@@ -304,7 +324,7 @@ function missionCard(m) {
   const done = profile.done.includes(m.id);
   const open = missionUnlocked(m.id);
   const won = CHOICES[m.id].filter((_, n) => choiceWon(m.id, n));
-  return `<li class="mission ${done ? 'done' : open ? 'next' : 'locked'}"><b class="milestone" aria-hidden="true">${done ? '<svg viewBox="0 0 16 16"><path d="M2 8.500L6 12.500 14 3.500"/></svg>' : CAMPAIGN.indexOf(m) + 1}</b><span class="versus" aria-hidden="true"><span class="ground">${artFor(m.terrain)}</span><span class="bust">${artFor(m.hero)}</span><span class="bust foe">${artFor(m.rival)}</span></span><div>
+  return `<li class="mission ${done ? 'done' : open ? 'next' : 'locked'}"><b class="milestone" aria-hidden="true">${done ? '<svg viewBox="0 0 16 16"><path d="M2 8.500L6 12.500 14 3.500"/></svg>' : CAMPAIGN.indexOf(m) + 1}</b><span class="versus" aria-hidden="true"><span class="ground">${widen(artFor(m.terrain))}</span><span class="bust">${artFor(m.hero)}</span><span class="bust foe">${artFor(m.rival)}</span></span><div>
         <h2>${m.title}</h2><p class="mission-date">${m.date}</p><p>${m.intro}</p>
         ${done ? `<p class="outcome"><b>Lo que pasó:</b> ${m.outcome}</p>` : ''}
         ${won.length ? `<p class="mission-won"><b>Ganaste con:</b> ${won.map(c => c.name).join(' y ')}.</p>` : ''}
@@ -320,6 +340,9 @@ function choiceEffects(c) {
   const bad = [c.noPower && 'Empezás sin tu poder', c.hp < 0 && `${signed(c.hp)} de resistencia para vos`, c.foe > 0 && `${signed(c.foe)} de resistencia para el rival`, c.foeTrap && 'El rival tiene una emboscada preparada', c.terrain && `Se pelea en ${cardOf(c.terrain).name}: favorece a ${TRAITS[cardOf(c.terrain).trait].name}`];
   return { good: good.filter(Boolean), bad: bad.filter(Boolean) };
 }
+/** La decisión que tomó el rival, contada desde el otro lado. */
+const foeChoice = (c) => [c.plays && 'Tiene una jugada más en su primer turno', c.ally && `${c.ally === 'gaucho' ? 'Un Paisano' : cardOf(c.ally).name} ya está en su campo`, c.trap && 'Tiene una emboscada preparada', c.foeTrap && `Empezás con «${cardOf(c.foeTrap).name}» preparada`,
+  c.hp && `Empieza con ${Math.abs(c.hp)} de resistencia ${c.hp > 0 ? 'de más' : 'de menos'}`, c.foe && `Vos empezás con ${Math.abs(c.foe)} ${c.foe > 0 ? 'de más' : 'de menos'}`, c.noPower && 'No puede usar su poder'].filter(Boolean).join('. ') + '.';
 /** Antes de una batalla de la campaña, elegir entre dos maneras de encararla. */
 function showChoice(mission, eased) {
   openModal(`<div class="choice"><h2 class="modal-title" id="modal-title">${mission.title}: ¿qué hacés?</h2><p>${mission.intro}</p>
@@ -330,11 +353,13 @@ function showChoice(mission, eased) {
     }).join('')}</div>
     <div class="result-actions"><button class="quiet-button" data-action="go" data-screen="campaign">Volver a la campaña</button></div></div>`, { closable:false });
 }
-const alliesText = (m) => m.allies ? `Empezás con ${m.allies.map(id => id === 'gaucho' ? 'un Paisano' : cardOf(id).name).join(' y ')} en el campo.` : '';
+const alliesNames = (m) => m.allies.map(id => id === 'gaucho' ? 'un Paisano' : cardOf(id).name).join(' y ');
+const alliesText = (m) => m.allies ? `Empezás con ${alliesNames(m)} en el campo.` : '';
 const helpButton = (m, kind) => helpOffered(m) ? `<button class="${kind}" data-action="mission" data-id="${m.id}:facil">Probar en Fácil</button>` : '';
 /** Cómo juega un rival y, si se pide, qué conviene hacer. */
 const styleNote = (id, withTip) => { const s = STYLES[STYLE_OF[id]]; return s ? `<b>${s.name}.</b> ${s.text}${withTip ? ` ${s.tip}` : ''}` : 'Cada rival tiene su manera de jugar.'; };
-const rivalName = (m) => (RIVALS[m.rival] || LEADERS[m.rival]).name;
+const fighterName = (id) => (RIVALS[id] || LEADERS[id]).name;
+const rivalName = (m) => fighterName(m.rival);
 
 /** Propone un mazo por cada manera de jugar, armado con la colección. */
 function showDeckStyles() {
@@ -900,23 +925,24 @@ function fadeGhost(el, box) {
 // ───────────── Partida: flujo ─────────────
 
 function launch(leader, options) {
-  if (!options.daily && !(options.weekly && options.deck)) profile.leader = leader; // Un mazo prestado no cambia a tu protagonista.
+  if (!options.daily && !options.other && !(options.weekly && options.deck)) profile.leader = leader; // Un mazo prestado no cambia a tu protagonista.
   saveProfile();
   createMatch(leader, { deck: profile.decks[leader], ...options });
   enterMatch();
   saveMatch();
   const mission = findMission(state.missionId);
   // El diálogo aparece solo la primera vez; después queda a mano en un botón.
-  if (mission && !profile.done.includes(mission.id) && !profile.tries[mission.id]) talkScene(mission).then(showMatchIntro);
+  const met = state.other ? profile.other.includes(mission.id) || profile.tries[otherKey(mission.id)] : mission && (profile.done.includes(mission.id) || profile.tries[mission.id]);
+  if (mission && !met) talkScene(mission, state.other).then(showMatchIntro);
   else showMatchIntro();
 }
 
 function showMatchIntro() {
   const mission = findMission(state.missionId);
   openModal(`<div class="face-off"><span class="portrait">${artFor(state.player.portrait)}</span><b>contra</b><span class="portrait">${artFor(state.ai.portrait)}</span></div>
-    <div class="result-panel"><h2 class="modal-title" id="modal-title">${mission ? `${mission.title}, ${mission.date}` : state.daily ? 'Desafío del día' : state.weekly ? WEEKLY_RULES[state.weekly.rule].name : state.ai.name}</h2>
-    <p>${state.daily ? `${state.player.name} contra ${state.ai.name}. <b>${DAILY_RULES[state.daily.rule].name}:</b> ${DAILY_RULES[state.daily.rule].text}` : state.weekly ? `Prueba de la semana, en nivel ${AI_LEVELS[state.level].toLowerCase()}. ${state.player.name} contra ${state.ai.name}. <b>${WEEKLY_RULES[state.weekly.rule].text}</b>` : mission ? `${mission.intro} ${alliesText(mission)}` : state.cup ? `Torneo, ${CUP_ROUNDS[state.cup.round].toLowerCase()}. Nivel ${AI_LEVELS[state.level].toLowerCase()}. ${state.cup.round === 2 ? 'Quien gane se lleva la copa.' : 'Quien pierda queda afuera.'}` : state.march ? `La marcha, rival ${state.march.step}. Empezás con ${state.player.health} de resistencia y ${state.ai.name} con ${state.ai.health}. Nivel ${AI_LEVELS[state.level].toLowerCase()}.` : `Rival en nivel ${AI_LEVELS[state.level].toLowerCase()}. Empezás vos; en tu primer turno todavía no se ataca.`}</p>
-    ${mission && state.choice !== null ? `<p class="chosen"><b>${CHOICES[mission.id][state.choice].name}.</b> ${Object.values(choiceEffects(CHOICES[mission.id][state.choice])).flat().map(t => t.replace(/\.$/, '')).join('. ')}.</p>` : ''}
+    <div class="result-panel"><h2 class="modal-title" id="modal-title">${mission ? mission.title : state.daily ? 'Desafío del día' : state.weekly ? WEEKLY_RULES[state.weekly.rule].name : state.ai.name}</h2>${mission ? `<p class="match-date">${mission.date}</p>` : ''}
+    <p>${state.daily ? `${state.player.name} contra ${state.ai.name}. <b>${DAILY_RULES[state.daily.rule].name}:</b> ${DAILY_RULES[state.daily.rule].text}` : state.weekly ? `Prueba de la semana, en nivel ${AI_LEVELS[state.level].toLowerCase()}. ${state.player.name} contra ${state.ai.name}. <b>${WEEKLY_RULES[state.weekly.rule].text}</b>` : state.other ? `${OTHER_SIDE[mission.id].intro} ${mission.allies ? `${state.ai.name} empieza con ${alliesNames(mission)} en el campo.` : ''}` : mission ? `${mission.intro} ${alliesText(mission)}` : state.cup ? `Torneo, ${CUP_ROUNDS[state.cup.round].toLowerCase()}. Nivel ${AI_LEVELS[state.level].toLowerCase()}. ${state.cup.round === 2 ? 'Quien gane se lleva la copa.' : 'Quien pierda queda afuera.'}` : state.march ? `La marcha, rival ${state.march.step}. Empezás con ${state.player.health} de resistencia y ${state.ai.name} con ${state.ai.health}. Nivel ${AI_LEVELS[state.level].toLowerCase()}.` : `Rival en nivel ${AI_LEVELS[state.level].toLowerCase()}. Empezás vos; en tu primer turno todavía no se ataca.`}</p>
+    ${state.other ? `<p class="chosen"><b>${state.ai.name} eligió «${CHOICES[mission.id][state.choice].name}».</b> ${foeChoice(CHOICES[mission.id][state.choice])}</p>` : mission && state.choice !== null ? `<p class="chosen"><b>${CHOICES[mission.id][state.choice].name}.</b> ${Object.values(choiceEffects(CHOICES[mission.id][state.choice])).flat().map(t => t.replace(/\.$/, '')).join('. ')}.</p>` : ''}
     <p class="style-box">${styleNote(state.ai.portrait, true)}</p>
     <div class="result-actions"><button class="main-button big" data-action="begin">Empezar</button>${mission ? '<button class="quiet-button" data-action="replay-talk">Ver el diálogo</button>' : ''}</div></div>`, { closable:false });
 }
@@ -1010,6 +1036,10 @@ function requestStart(missionId, confirmed = false) {
   if (missionId?.startsWith('weekly:')) {
     const { leader, options } = weeklyMatch(weeklyTrials()[missionId.at(-1)]);
     return launch(leader, options);
+  }
+  if (missionId?.startsWith('otro:')) {
+    const [, id, eased] = missionId.split(':');
+    return launch(null, { mission: findMission(id), other: true, eased: !!eased });
   }
   const [id, eased, choice] = (missionId || '').split(':');
   const mission = findMission(id);
@@ -1343,7 +1373,11 @@ async function endMatch(surrendered = false) {
   const won = match.winner === 'player';
   const mission = findMission(match.missionId);
   playSound(won ? 'win' : 'lose');
-  const ahead = mission && won ? missionsAfter(mission.id) : [];
+  const other = match.other;
+  const gold = reward.trial?.gold || reward.otherGold;
+  const again = other && won && nextOther();
+  const ahead = mission && won && !other ? missionsAfter(mission.id) : [];
+  if (mission) otherView = !!other;
   const next = ahead.length === 1 && ahead[0];
   const left = CAMPAIGN.length - profile.done.length;
   const cup = match.cup && profile.cup;
@@ -1355,20 +1389,22 @@ async function endMatch(surrendered = false) {
     <p>${surrendered ? 'Te rendiste.' : `${match[match.winner].name} ganó en ${plural(match.player.turnCount, 'turno', 'turnos')}${won ? `, con ${match.player.health} de resistencia. Calificación ${reward.rank}` : ''}.`}</p>
     ${cup ? `<p class="outcome"><b>Torneo:</b> ${reward.cup ? 'ganaste los tres duelos y te llevás la copa.' : won ? `pasás a la ${CUP_ROUNDS[cup.rounds.length].toLowerCase()}. Te toca ${LEADERS[cupRival(cup)].name}.` : `quedaste afuera. La copa fue para ${LEADERS[cupChampion(cup)].name}.`}</p>` : ''}
     ${match.march ? `<p class="outcome"><b>La marcha:</b> ${won ? `venciste a ${plural(match.march.step, 'rival', 'rivales')}. Descansás y seguís con ${onward.health} de resistencia, ahora o cuando quieras.` : `venciste a ${plural(match.march.step - 1, 'rival', 'rivales')}. Tu récord es ${profile.best}.`}</p>` : ''}
-    ${mission && won ? `<p class="last-word">«${DIALOGUES[mission.id].last}»<small>Frase inventada para el juego</small></p>` : ''}
-    ${mission && won ? `<p class="outcome"><b>Lo que pasó en ${mission.title}:</b> ${mission.outcome}</p>` : ''}
-    ${mission && won && reward.firstTime && !left ? '<p><b>Completaste la campaña, con todos sus caminos.</b></p>' : mission && won && reward.firstTime && !ahead.length ? `<p><b>Llegaste al final de la campaña.</b> Te ${left === 1 ? 'queda una batalla' : `quedan ${left} batallas`} en los otros caminos.</p>` : ''}
+    ${mission && won ? `<p class="last-word">«${(other ? OTHER_DIALOGUES : DIALOGUES)[mission.id].last}»<small>Frase inventada para el juego</small></p>` : ''}
+    ${mission && won ? `<p class="outcome"><b>Lo que pasó en ${mission.title}:</b> ${mission.outcome}${other ? ` <b>Qué fue de ${shortName(rivalName(mission))}:</b> ${OTHER_SIDE[mission.id].fate}` : ''}</p>` : ''}
+    ${other && won && reward.firstTime && profile.other.length === CAMPAIGN.length ? '<p><b>Ganaste las quince batallas de los dos lados.</b></p>' : ''}
+    ${!other && mission && won && profile.done.length === 1 && reward.firstTime ? '<p><b>Se abrió «Del otro lado»:</b> en la campaña, ahora podés jugar esta batalla con tu rival.</p>' : ''}
+    ${other ? '' : mission && won && reward.firstTime && !left ? '<p><b>Completaste la campaña, con todos sus caminos.</b></p>' : mission && won && reward.firstTime && !ahead.length ? `<p><b>Llegaste al final de la campaña.</b> Te ${left === 1 ? 'queda una batalla' : `quedan ${left} batallas`} en los otros caminos.</p>` : ''}
     ${ahead.length > 1 ? '<p><b>El camino se bifurca:</b> elegí por dónde seguir.</p>' : ''}
     ${reward.daily ? '<p class="outcome"><b>Desafío del día ganado.</b> Mañana hay otro.</p>' : ''}
     ${reward.trial ? `<p class="outcome"><b>${reward.trial.all ? 'Ganaste las tres pruebas de la semana.' : `Prueba ganada: «${WEEKLY_RULES[match.weekly.rule].name}».`}</b> ${reward.trial.all ? 'El lunes hay otras.' : `Van ${weeklyWon(match.weekly.key).length} de 3.`}</p>` : ''}
-    ${reward.trial?.gold ? `<div class="gold-prize"><div class="${cardClass(reward.trial.gold)} gilded">${cardFace(reward.trial.gold)}</div><p>Tu premio: <b>${cardOf(reward.trial.gold).name}</b>, en versión dorada.</p></div>` : ''}
+    ${gold ? `<div class="gold-prize"><div class="${cardClass(gold)} gilded">${cardFace(gold)}</div><p>Tu premio: <b>${cardOf(gold).name}</b>, en versión dorada.</p></div>` : ''}
     ${reward.medals.length ? `<ul class="new-medals">${reward.medals.map(m => `<li>${medalFace(m)}<span><small>Nuevo logro</small><strong>${m.name}</strong></span></li>`).join('')}</ul>` : ''}
     ${climb ? `<p class="outcome"><b>${profile.streak.wins} victorias seguidas en ${AI_LEVELS[match.level]}.</b> ¿Probás en ${AI_LEVELS[climb]}? ${LEVEL_NOTES[climb]}</p>` : ''}
     ${prize ? `<p class="prize">${prize}</p>` : ''}
     <div class="result-actions">
-      ${cup ? `<button class="main-button" data-action="go" data-screen="cup">${reward.cup ? 'Ver la copa' : 'Ver el cuadro'}</button>` : onward ? '<button class="main-button" data-action="march-next">Siguiente rival</button>' : match.march ? '<button class="main-button" data-action="march">Empezar otra marcha</button>' : ahead.length > 1 ? '<button class="main-button" data-action="go" data-screen="campaign">Elegir camino</button>' : next ? `<button class="main-button" data-action="mission" data-id="${next.id}">Siguiente: ${next.title}</button>` : `<button class="main-button" ${mission ? `data-action="mission" data-id="${mission.id}"` : match.daily ? 'data-action="daily"' : match.weekly ? won ? 'data-action="go" data-screen="weekly"' : `data-action="mission" data-id="weekly:${match.weekly.n}"` : 'data-action="start"'}>${match.daily && won ? 'Ver el desafío' : match.weekly && won ? 'Ver las pruebas' : 'Jugar otra vez'}</button>`}
+      ${cup ? `<button class="main-button" data-action="go" data-screen="cup">${reward.cup ? 'Ver la copa' : 'Ver el cuadro'}</button>` : onward ? '<button class="main-button" data-action="march-next">Siguiente rival</button>' : match.march ? '<button class="main-button" data-action="march">Empezar otra marcha</button>' : ahead.length > 1 ? '<button class="main-button" data-action="go" data-screen="campaign">Elegir camino</button>' : again ? `<button class="main-button" data-action="mission" data-id="otro:${again.id}">Siguiente: ${again.title}</button>` : next ? `<button class="main-button" data-action="mission" data-id="${next.id}">Siguiente: ${next.title}</button>` : `<button class="main-button" ${mission ? `data-action="mission" data-id="${other ? 'otro:' : ''}${mission.id}"` : match.daily ? 'data-action="daily"' : match.weekly ? won ? 'data-action="go" data-screen="weekly"' : `data-action="mission" data-id="weekly:${match.weekly.n}"` : 'data-action="start"'}>${match.daily && won ? 'Ver el desafío' : match.weekly && won ? 'Ver las pruebas' : 'Jugar otra vez'}</button>`}
       ${climb ? `<button class="quiet-button suggest" data-action="climb" data-id="${climb}">Jugar en ${AI_LEVELS[climb]}</button>` : ''}
-      ${mission && !won ? helpButton(mission, 'quiet-button') : ''}
+      ${mission && !won ? other ? otherHelpButton(mission) : helpButton(mission, 'quiet-button') : ''}
       ${packsAvailable() ? '<button class="quiet-button" data-action="go" data-screen="packs">Abrir sobres</button>' : ''}
       ${ahead.length > 1 ? '' : `<button class="quiet-button" data-action="go" data-screen="${mission ? 'campaign' : 'home'}">${mission ? 'Ver campaña' : 'Volver al inicio'}</button>`}
     </div></div>`, { closable:false });
@@ -1398,6 +1434,7 @@ const ACTIONS = {
   'deck-discard': () => { draft = [...profile.decks[profile.leader]]; closeModal(); afterDiscard(); },
   'deck-save-leave': () => { profile.decks[profile.leader] = [...draft]; saveProfile(); closeModal(); afterDiscard(); },
   start: () => requestStart(null),
+  side: (d) => { otherView = d.id === '1'; renderScreen(); scrollTo(0, 0); $('screen-campaign').querySelector('.side-tabs [aria-pressed=true]').focus({ preventScroll:true }); },
   mission: (d) => requestStart(d.id),
   choose: (d) => requestStart(d.id, true),
   'force-start': (d) => requestStart(d.id, true),
@@ -1447,7 +1484,7 @@ const ACTIONS = {
   unions: () => myTurn() && showUnions(),
   'pick-union': (d) => { closeModal(); clearPick(); picked = d.set.split(',').map(Number); baseUid = d.base || null; render(); },
   'skip-talk': () => onTap?.(true),
-  'replay-talk': () => { closeModal(); talkScene(findMission(state.missionId)).then(showMatchIntro); },
+  'replay-talk': () => { closeModal(); talkScene(findMission(state.missionId), state.other).then(showMatchIntro); },
   'preview-power': () => previewPower(profile.leader),
   speed: () => { profile.speed = profile.speed === 'completas' ? 'rapidas' : 'completas'; saveProfile(); renderSpeed(); showToast(`Escenas ${profile.speed === 'completas' ? 'completas' : 'rápidas'}.`); },
   begin: () => { closeModal(); render(); },

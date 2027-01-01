@@ -45,6 +45,8 @@ const MEDALS = [
   { id:'media', name:'A mitad de camino', text:'Ganá 8 batallas de la campaña.', art:'cruce', need:8, have: () => profile.done.length },
   { id:'campania', name:'De 1811 a 1862', text:'Completá la campaña.', art:'constitucion', need: CAMPAIGN.length, have: () => profile.done.length },
   { id:'caminos', name:'¿Y si hubiera sido distinto?', text:'Ganá 5 batallas de la campaña con cada una de sus dos decisiones.', art:'chasquis', need:5, have: () => CAMPAIGN.filter(m => choiceWon(m.id, 0) && choiceWon(m.id, 1)).length },
+  { id:'otrolado', name:'Del otro lado', text:'Ganá una batalla de la campaña del lado contrario.', art:'yatasto', need:1, have: () => profile.other.length },
+  { id:'otrolados', name:'Dos campanas', text:'Ganá todas las batallas de la campaña también del lado contrario.', art:'congreso', need: CAMPAIGN.length, have: () => profile.other.length },
   { id:'union', name:'La unión hace la fuerza', text:'Descubrí tu primera unión.', art:'yatasto', need:1, have: () => profile.unions.length },
   { id:'uniones', name:'Tejer alianzas', text:'Descubrí 15 uniones.', art:'sociedad', need:15, have: () => profile.unions.length },
   { id:'album', name:'Álbum completo', text:'Descubrí todas las uniones.', art:'congreso', need: UNION_IDS.length, have: () => profile.unions.length },

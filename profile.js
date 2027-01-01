@@ -33,6 +33,7 @@ function newProfile() {
     packs: 2,
     halfPack: 0,
     done: [],
+    other: [],   // Batallas ganadas del otro lado.
     stats: Object.fromEntries(LEADER_IDS.map(id => [id, { won:0, lost:0 }])),
     before: { won:0, lost:0 }, // Partidas jugadas en la versión 1.x.
     level: 'normal',
@@ -81,6 +82,7 @@ function sanitizeProfile(saved) {
     if (Number.isInteger(saved.packs) && saved.packs >= 0) base.packs = saved.packs;
     base.halfPack = count(saved.halfPack) ? 1 : 0;
     if (Array.isArray(saved.done)) base.done = CAMPAIGN.map(m => m.id).filter(id => saved.done.includes(id) || saved.done.includes(formerId(id)));
+    if (Array.isArray(saved.other)) base.other = CAMPAIGN.map(m => m.id).filter(id => saved.other.includes(id) && base.done.includes(id));
     if (Object.hasOwn(AI_LEVELS, saved.level)) base.level = saved.level;
     base.sound = saved.sound !== false;
     base.learned = saved.version === 3 && saved.learned === true;
@@ -92,7 +94,7 @@ function sanitizeProfile(saved) {
     base.dailies = count(saved.dailies);
     if (/^\d{4}-\d\d-\d\d$/.test(saved.weekly?.key) && Array.isArray(saved.weekly.won)) base.weekly = { key: saved.weekly.key, won: [0, 1, 2].filter(n => saved.weekly.won.includes(n)) };
     base.weeks = count(saved.weeks);
-    for (const { id } of CAMPAIGN) if (count(saved.tries?.[id])) base.tries[id] = saved.tries[id];
+    for (const { id } of CAMPAIGN) for (const key of [id, otherKey(id)]) if (count(saved.tries?.[key])) base.tries[key] = saved.tries[key];
     for (const { id } of CAMPAIGN) if (Array.isArray(saved.choices?.[id])) base.choices[id] = [0, 1].filter(n => saved.choices[id].includes(n));
     const m = saved.march;
     if (m && Object.hasOwn(LEADERS, m.leader) && count(m.step) > 1 && count(m.health) && m.health <= MAX_HEALTH) base.march = { leader: m.leader, step: m.step, health: m.health, last: Object.hasOwn(LEADERS, m.last) ? m.last : null };
@@ -161,6 +163,13 @@ function missingCopies() {
 }
 /** Cartas que todavía pueden salir doradas: las que ya tienen sus dos copias. */
 const missingGold = () => COLLECTIBLE.filter(id => profile.owned[id] === MAX_COPIES && !profile.gold.includes(id));
+/** Regala una carta dorada al azar, o null si ya no falta ninguna. */
+function giveGold() {
+  const pool = missingGold();
+  const gold = pool.length ? pickRandom(pool) : null;
+  if (gold) profile.gold.push(gold);
+  return gold;
+}
 const collectionDone = () => !missingCopies().length && !missingGold().length;
 const packsAvailable = () => collectionDone() ? 0 : profile.packs;
 
@@ -200,6 +209,12 @@ const marchLevel = (step) => step < 3 ? 'facil' : step < 7 ? 'normal' : 'dificil
 const findMission = (id) => CAMPAIGN.find(m => m.id === id) || null;
 /** Con dos derrotas en una batalla, se ofrece jugarla en Fácil. */
 const helpOffered = (mission) => mission.level !== 'facil' && (profile.tries[mission.id] || 0) >= 2;
+/** Cómo se anotan las derrotas de una batalla jugada del otro lado. */
+const otherKey = (id) => `otro:${id}`;
+/** Del otro lado, la ayuda es que el rival empiece con menos resistencia. */
+const otherHelp = (id) => (profile.tries[otherKey(id)] || 0) >= 2;
+/** Próxima batalla del otro lado que ya se puede jugar y falta ganar. */
+const nextOther = () => CAMPAIGN.find(m => profile.done.includes(m.id) && !profile.other.includes(m.id)) || null;
 const stepPaths = (step) => step.paths || [step];
 /** Batallas que abren una batalla: la anterior del camino o, si es la primera, el final de cualquier camino del tramo previo. */
 const missionBefore = (id) => {
@@ -221,13 +236,14 @@ function recordResult(match, surrendered = false) {
   const cup = match.cup && profile.cup?.live ? profile.cup : null;
   if (cup) advanceCup(cup, won, match[match.winner].health || MAX_HEALTH);
   if (match.missionId) {
-    if (won) delete profile.tries[match.missionId]; else profile.tries[match.missionId] = (profile.tries[match.missionId] || 0) + 1;
+    const key = match.other ? otherKey(match.missionId) : match.missionId;
+    if (won) delete profile.tries[key]; else profile.tries[key] = (profile.tries[key] || 0) + 1;
   }
   const single = !match.missionId && !match.cup && !match.march && !match.daily && !match.weekly;
   if (single) profile.streak = { level: match.level, wins: won ? (profile.streak.level === match.level ? profile.streak.wins : 0) + 1 : 0 };
-  const reward = { packs: 0, half: false, firstTime: false, daily: false, trial: null, cup: false, medals: [], rank: '' };
+  const reward = { packs: 0, half: false, firstTime: false, otherGold: null, daily: false, trial: null, cup: false, medals: [], rank: '' };
   if (won) {
-    stats.won += 1;
+    if (!match.other) stats.won += 1; // Del otro lado no se juega con un protagonista: esas victorias se cuentan aparte.
     reward.rank = matchRank(match);
     reward.packs = reward.rank === 'S' ? 2 : 1;
     if (single && match.level === 'leyenda') reward.packs += 1;
@@ -242,8 +258,16 @@ function recordResult(match, surrendered = false) {
       reward.packs += CUP_PACKS;
       reward.cup = true;
     }
-    if (match.missionId && match.choice !== null && !choiceWon(match.missionId, match.choice)) (profile.choices[match.missionId] ||= []).push(match.choice);
-    if (match.missionId && !profile.done.includes(match.missionId)) {
+    if (match.other) {
+      if (!profile.other.includes(match.missionId)) {
+        profile.other.push(match.missionId);
+        reward.packs += 1;
+        reward.firstTime = true;
+        // Cada cinco, una carta dorada.
+        if (profile.other.length % 5 === 0) reward.otherGold = giveGold();
+      }
+    } else if (match.missionId && match.choice !== null && !choiceWon(match.missionId, match.choice)) (profile.choices[match.missionId] ||= []).push(match.choice);
+    if (match.missionId && !match.other && !profile.done.includes(match.missionId)) {
       profile.done.push(match.missionId);
       reward.packs += 1;
       reward.firstTime = true;
@@ -259,7 +283,7 @@ function recordResult(match, surrendered = false) {
       reward.packs += reward.trial?.packs || 0;
     }
   } else {
-    stats.lost += 1;
+    if (!match.other) stats.lost += 1;
     if (!surrendered) {
       profile.halfPack += 1;
       if (profile.halfPack === 2) { profile.halfPack = 0; reward.packs = 1; } else reward.half = true;
@@ -303,6 +327,7 @@ function loadMatch() {
     saved.weekly = saved.weekly ? sanitizeTrial(saved.weekly) : null;
     if (saved.cup && !Object.hasOwn(CUP_ROUNDS, saved.cup.round)) return null;
     if (!(findMission(saved.missionId) && [0, 1].includes(saved.choice))) saved.choice = null;
+    saved.other = saved.other === true && saved.choice !== null;
     if (saved.march && !whole(saved.march.step, saved.march.health)) return null;
     if (!Object.hasOwn(AI_LEVELS, saved.level) || !Array.isArray(saved.log) || !whole(saved.nextUid)) return null;
     return { ...saved, events: [] };

@@ -61,9 +61,7 @@ function winTrial({ key, n }) {
   const prize = { packs: WEEKLY_PACKS, all: profile.weekly.won.length === WEEKLY_TURNS.length, gold: null };
   if (!prize.all) return prize;
   profile.weeks += 1;
-  const pool = missingGold();
-  prize.gold = pool.length ? pickRandom(pool) : null;
-  if (prize.gold) profile.gold.push(prize.gold);
+  prize.gold = giveGold();
   return prize;
 }
 

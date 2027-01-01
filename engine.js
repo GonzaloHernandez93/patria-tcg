@@ -67,9 +67,10 @@ function makeSide(leader, deck, extra = {}) {
   };
 }
 
-/** Prepara una partida. `options`: { deck, level, mission, choice (la decisión tomada antes de esa batalla: 0 o 1), rival, march, cup, daily, weekly } (todo opcional; sin rival, sale uno al azar). */
+/** Prepara una partida. `options`: { deck, level, mission, choice (la decisión tomada antes de esa batalla: 0 o 1), other (jugar esa batalla del otro lado), rival, march, cup, daily, weekly } (todo opcional; sin rival, sale uno al azar). */
 function createMatch(leader, options = {}) {
   const mission = options.mission || null;
+  if (mission && options.other) return createOther(mission, options.eased);
   const level = mission ? mission.level : (options.level || 'normal');
   // Un rival de campaña puede no ser protagonista: en ese caso usa el poder y el mazo de otro (like).
   const guest = mission && RIVALS[mission.rival];
@@ -110,16 +111,38 @@ function createMatch(leader, options = {}) {
   return state;
 }
 
-/** Aplica la decisión que se tomó antes de una batalla de la campaña. */
-function applyChoice(choice) {
-  const { player, ai } = state;
+/** La decisión que se tomó en la historia, según la campaña. */
+const realChoice = (mission) => CHOICES[mission.id].findIndex(c => c.real);
+
+/** Una batalla del otro lado: se juega con el rival de la campaña y un mazo prestado, contra quien era protagonista. */
+function createOther(mission, eased = false) {
+  const { level, health: full } = OTHER_SIDE[mission.id];
+  const health = eased ? Math.round(full * .7 / 500) * 500 : full;
+  const guest = RIVALS[mission.rival];
+  const mine = guest ? guest.like : mission.rival;
+  const choice = realChoice(mission);
+  createMatch(mine, { rival: mission.hero, level, deck: aiDeckFor(mine, 'leyenda', STYLE_OF[mission.rival]) });
+  Object.assign(state, { missionId: mission.id, other: true, choice, terrain: mission.terrain, log: [] });
+  state.player = makeSide(mine, [...state.player.deck, ...state.player.hand], { name: guest?.name, portrait: mission.rival });
+  state.ai.health = state.ai.maxHealth = health;
+  (mission.allies || []).forEach(id => placeUnit('ai', { cardId: id }, 'defense'));
+  applyChoice(CHOICES[mission.id][choice], state.ai, state.player);
+  for (const side of [state.ai, state.player]) side.maxHealth = side.health;
+  addLog(`Comienza la partida: ${state.player.name} contra ${state.ai.name}.`);
+  startTurn('player');
+  state.events = [];
+  return state;
+}
+
+/** Aplica la decisión que se tomó antes de una batalla de la campaña: `player` es quien decidió. */
+function applyChoice(choice, player = state.player, ai = state.ai) {
   if (choice.hp) player.health += choice.hp;
   if (choice.foe) ai.health += choice.foe;
   for (const p of [player, ai]) p.maxHealth = Math.max(p.maxHealth, p.health);
   if (choice.foe < 0) ai.maxHealth = ai.health;
   if (choice.noPower) player.powerUsed = true;
   if (choice.terrain) state.terrain = choice.terrain;
-  if (choice.ally) placeUnit('player', { cardId: choice.ally }, 'defense');
+  if (choice.ally) placeUnit(player === state.player ? 'player' : 'ai', { cardId: choice.ally }, 'defense');
   if (choice.trap) player.trap = choice.trap;
   if (choice.foeTrap) ai.trap = choice.foeTrap;
 }
@@ -212,6 +235,7 @@ function startTurn(side) {
   state.currentSide = side;
   p.turnCount += 1;
   p.plays = state.daily?.rule === 'doble' ? 2 : 1;
+  if (state.other && side === 'ai' && p.turnCount === 1) p.plays += CHOICES[state.missionId][state.choice].plays || 0;
   if (state.daily?.rule === 'recarga' && p.turnCount === 4 && p.powerUsed) { p.powerUsed = false; addLog(`${say(side, `${p.name} recupera`, 'Recuperás')} su poder.`.replace('Recuperás su', 'Recuperás tu')); }
   for (const unit of unitsOf(side)) Object.assign(unit, { attacked: false, moved: false, turnAtk: 0 });
   unitsOf(otherSide(side)).forEach(unit => { unit.turnAtk = 0; });
