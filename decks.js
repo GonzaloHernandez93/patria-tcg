@@ -6,13 +6,13 @@
 //   events: qué valor tiene cada clase de evento o emboscada; las que no figuran valen poco. shots es la emboscada de las azoteas.
 const DECK_STYLES = {
   ataque: { name:'Al ataque', text:'Mucho ataque y eventos para golpear primero.', tip:'Presioná desde el segundo turno y dejá el campo rival vacío.', people:17, places:1,
-    atk:1, def:.15, pair:.5, trait:120, skill:60, events:{ destroy:1100, equip:1000, surge:950, burn:850, weaken:800, boostAll:700, weakenAll:700, reflect:600, expose:300, shots:250 } },
+    atk:1, def:.15, pair:.5, trait:120, skill:60, events:{ destroy:1100, equip:1000, surge:950, burn:850, weaken:800, boostAll:700, weakenAll:700, reflect:600, expose:300, shots:250, charge:800, burnEach:750, drain:700, steal:750, extra:700 } },
   defensa: { name:'Aguantar y responder', text:'Buena defensa, emboscadas y recuperación.', tip:'Poné a tus personajes en defensa y atacá cuando tengas ventaja clara.', people:16, places:1,
-    atk:.6, def:.6, pair:.4, trait:120, skill:60, events:{ destroy:1100, weaken:1050, equip:950, block:850, reflect:800, weakenAll:750, boostAll:700, heal:550, burn:650, healEach:500, shots:400 } },
+    atk:.6, def:.6, pair:.4, trait:120, skill:60, events:{ destroy:1100, weaken:1050, equip:950, block:850, reflect:800, weakenAll:750, boostAll:700, heal:550, burn:650, healEach:500, shots:400, steal:950, defend:700, oath:800, drain:750, extra:550 } },
   uniones: { name:'Grandes uniones', text:'Parejas históricas y un rasgo fuerte, para formar las mejores tropas.', tip:'Antes de jugar una carta sola, mirá «Ver uniones».', people:18, places:1,
-    atk:.7, def:.2, pair:3, trait:260, skill:0, events:{ destroy:1100, equip:1000, weaken:950, boostAll:700, surge:600, burn:500, shots:250 } },
+    atk:.7, def:.2, pair:3, trait:260, skill:0, events:{ destroy:1100, equip:1000, weaken:950, boostAll:700, surge:600, burn:500, shots:250, extra:800, steal:850, drain:500, oath:400 } },
   efectos: { name:'Efectos propios', text:'Todos los efectos que tengas, con cartas que valen por sí solas.', tip:'Jugá solas las de «Al entrar» y guardá las demás para unir.', people:18, places:1,
-    atk:.85, def:.25, pair:.4, trait:100, skill:450, events:{ destroy:1100, equip:1000, weaken:950, boostAll:750, weakenAll:700, burn:600, rescue:500, scout:300, shots:250 } },
+    atk:.85, def:.25, pair:.4, trait:100, skill:450, events:{ destroy:1100, equip:1000, weaken:950, boostAll:750, weakenAll:700, burn:600, rescue:500, scout:300, shots:250, steal:850, extra:700, drain:700, burnEach:600, oath:500, strip:250 } },
 };
 
 // Con qué mazo juega cada estilo de rival en Leyenda.

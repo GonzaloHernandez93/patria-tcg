@@ -504,7 +504,7 @@ function renderPacks() {
 // ───────────── Partida: dibujo ─────────────
 
 // Apellido para el campo: "Estanislao López" → "López".
-const SHORT_NAMES = { 'Blandengues de la frontera':'Blandengues', 'Dragones de la Patria':'Dragones', 'Regimiento de Pardos y Morenos':'Pardos y M.', 'Chasquis de la revolución':'Chasquis', 'Cabildo abierto':'Cabildo', 'Gauchos del Norte':'Gauchos', 'Milicias de Cuyo':'Cuyanos', 'Jinetes del Litoral':'Litoral', 'Vecinos en armas':'Vecinos', 'Milicias serranas':'Serranos', 'Pueblo en armas':'Pueblo', 'Provincias Unidas':'Provincias', 'Vencedores de Ituzaingó':'Ituzaingó', 'Logia Lautaro':'Logia', 'Vanguardia de Cuyo':'Vanguardia', 'Coalición del Norte':'Coalición', 'El pedido de clemencia':'Clemencia', 'Sociedad de Beneficencia':'Beneficencia', 'Reconquista de Buenos Aires':'Reconquista', 'Los años de la organización':'Organización', 'Expedición al Alto Perú':'Alto Perú', 'Emboscada en el monte':'Emboscada', 'Defensa de las azoteas':'Azoteas', 'Cadenas en el Paraná':'Cadenas',
+const SHORT_NAMES = { 'Poncho y facón':'El facón', 'La fragua de Beltrán':'La fragua', 'Reglamento de Tierras':'Reglamento', 'Patente de corso':'El corso', 'Juramento de Salta':'Juramento', 'Bloqueo del puerto':'Bloqueo', 'Carga de Junín':'Junín', 'Toma de Martín García':'M. García', 'Defensa de Patagones':'Patagones', 'Robo de caballada':'Caballada', 'Blandengues de la frontera':'Blandengues', 'Dragones de la Patria':'Dragones', 'Regimiento de Pardos y Morenos':'Pardos y M.', 'Chasquis de la revolución':'Chasquis', 'Cabildo abierto':'Cabildo', 'Gauchos del Norte':'Gauchos', 'Milicias de Cuyo':'Cuyanos', 'Jinetes del Litoral':'Litoral', 'Vecinos en armas':'Vecinos', 'Milicias serranas':'Serranos', 'Pueblo en armas':'Pueblo', 'Provincias Unidas':'Provincias', 'Vencedores de Ituzaingó':'Ituzaingó', 'Logia Lautaro':'Logia', 'Vanguardia de Cuyo':'Vanguardia', 'Coalición del Norte':'Coalición', 'El pedido de clemencia':'Clemencia', 'Sociedad de Beneficencia':'Beneficencia', 'Reconquista de Buenos Aires':'Reconquista', 'Los años de la organización':'Organización', 'Expedición al Alto Perú':'Alto Perú', 'Emboscada en el monte':'Emboscada', 'Defensa de las azoteas':'Azoteas', 'Cadenas en el Paraná':'Cadenas',
   'La primera bandera':'Bandera', 'Cartas a Moreno':'Cartas', 'Espías de Salta':'Espías', 'Defensoras de Buenos Aires':'Defensoras', 'Escuelas para todos':'Escuelas', 'El Chacho y la Chacha':'Los Chachos', 'Soldadas de la patria':'Soldadas', 'Damas patriotas':'Damas', 'Prensa de mujeres':'Prensa', 'Los Restauradores':'Restaurad.', 'Eulalia Ares':'Eulalia',
   'José de San Martín':'San Martín', 'Salvador María del Carril':'Del Carril', 'María Remedios del Valle':'Remedios', 'Juan Cruz Varela':'J. C. Varela', 'Mariquita Sánchez':'Mariquita', 'Macacha Güemes':'Macacha',
   'Regimiento de Patricios':'Patricios', 'Sociedad Patriótica':'Sociedad', 'Granaderos a Caballo':'Granaderos', 'Lanceros de la frontera':'Lanceros', 'Congreso de las Provincias':'Congreso', 'Abrazo de Yatasto':'Yatasto', 'Ejército de los Andes':'Los Andes', 'Los Infernales':'Infernales',
@@ -698,11 +698,11 @@ function panelHTML() {
     const ready = canAttack('player', unit);
     const flip = canMove('player', unit) ? `<button class="quiet-button" data-action="move">Pasar a ${unit.position === 'attack' ? 'defensa' : 'ataque'}</button>` : '';
     const direct = ready && !unitsOf('ai').length;
-    const detail = ready && state.ai.trap ? 'Cuidado: el rival tiene una emboscada, que salta con el primer ataque.' : direct ? 'El campo rival está vacío.' : ready ? `${t.name}: +${TRAIT_BONUS} contra ${TRAITS[t.beats].name}, débil ante ${loses.name}. Señalá a un rival.` : unit.attacked ? 'Ya atacó este turno.' : unit.position === 'defense' ? 'En defensa no ataca.' : 'No podés atacar en tu primer turno.';
+    const detail = ready && state.ai.trap ? 'Cuidado: el rival tiene una emboscada, que salta con el primer ataque.' : direct ? 'El campo rival está vacío.' : ready ? `${t.name}: +${TRAIT_BONUS} contra ${TRAITS[t.beats].name}, débil ante ${loses.name}. Señalá a un rival.` : unit.attacked ? 'Ya atacó este turno.' : state.player.sworn ? 'Este turno no podés atacar, por el Juramento de Salta.' : unit.position === 'defense' ? 'En defensa no ataca.' : 'No podés atacar en tu primer turno.';
     return text(cardOf(unit.cardId).name, detail) + (direct ? '<button class="main-button" data-action="attack-hero">Ataque directo</button>' : '') + flip + cancel;
   }
   if (p.plays) return text('Hacé tu jugada', 'Tocá una carta, o varias para unirlas.') + (state.tutorial ? '' : '<button class="quiet-button" data-action="unions">Ver uniones</button>');
-  return unitsOf('player').some(u => canAttack('player', u)) ? text('Atacá', 'Tocá a un personaje tuyo que esté iluminado.') : text('Turno completo', 'Ya podés terminarlo.');
+  return unitsOf('player').some(u => canAttack('player', u)) ? text('Atacá', 'Tocá a un personaje tuyo que esté iluminado.') : text('Turno completo', p.sworn ? 'Por el Juramento de Salta, este turno no podés atacar.' : 'Ya podés terminarlo.');
 }
 
 /** Consejo según la situación y qué conviene tocar: [texto, selector]. No obliga a seguir un orden. */
@@ -864,6 +864,7 @@ function trapNews({ side, cardId, victim, amount }) {
   switch (cardOf(cardId).trap) {
     case 'burn': case 'reflect': return `${mine ? 'El rival pierde' : 'Perdés'} ${amount} de resistencia`;
     case 'weaken': return `${who} pierde ${amount} de ataque`;
+    case 'steal': return `${who} pierde ${amount} de ataque, y ${mine ? 'los gana un personaje tuyo' : 'los gana un rival'}`;
     case 'weakenAll': return `${mine ? 'Los personajes rivales' : 'Tus personajes'} pierden ${amount} de ataque y defensa`;
     case 'boostAll': return `${mine ? 'Tus personajes' : 'Los personajes rivales'} ganan ${amount} de ataque y defensa`;
     case 'heal': return `${mine ? 'Recuperás' : 'El rival recupera'} ${amount} de resistencia`;
@@ -884,6 +885,7 @@ async function playEvents() {
     if (e.type === 'trap-set') { playSound('set'); showToast(e.side === 'player' ? 'Emboscada preparada: salta cuando el rival ataque.' : `${getSide(e.side).name} prepara una emboscada.`); }
     if (e.type === 'trap') { playSound('trap'); await showcase(`${e.side === 'player' ? '¡Tu emboscada!' : '¡Te emboscaron!'}<small>${trapNews(e)}</small>`, `<div class="${cardClass(e.cardId)} big-face">${cardFace(e.cardId)}</div>`); }
     if (e.type === 'disarm') { playSound('weaken'); showToast(`${e.side === 'player' ? 'Te desarmaron la emboscada' : 'Emboscada rival desarmada'}: ${cardOf(e.cardId).name}.`); }
+    if (e.type === 'oath') showToast(e.side === 'player' ? 'En tu próximo turno no podés atacar.' : 'El rival no puede atacar en su próximo turno.');
     if (e.type === 'skill') await skillBanner(e);
     if (e.type === 'power') { const { leader, portrait, name } = getSide(e.side); await powerScene({ leader, portrait, name, side: e.side, cards: e.cards }); }
   }

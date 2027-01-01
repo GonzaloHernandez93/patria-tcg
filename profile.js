@@ -315,6 +315,7 @@ function loadMatch() {
       const units = side.slots.filter(Boolean);
       if (!Object.hasOwn(CARD_LIBRARY, side.trap) || !isTrap(side.trap)) side.trap = null;
       side.sprung = Number.isInteger(side.sprung) ? side.sprung : 0;
+      side.sworn = side.sworn === true;
       if (!Array.isArray(side.fallen) || !side.fallen.every(known)) side.fallen = [];
       if (!Object.hasOwn(LEADERS, side.leader) || typeof side.name !== 'string' || !Object.hasOwn(PEOPLE, side.portrait)) return null;
       if (![...side.deck, ...side.hand].every(known) || side.hand.length > HAND_SIZE || side.slots.length !== MAX_UNITS) return null;

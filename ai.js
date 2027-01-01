@@ -121,6 +121,23 @@ function aiScoreEvent(side, card, options) {
       return visibleStats(best).attack + 300;
     }
     case 'weakenAll': return foes.length * 750;
+    case 'drain': return getSide(foeSide).health <= card.amount ? 9999 : 1050 + Math.min(me.maxHealth - me.health, card.amount) * .6;
+    case 'burnEach': return getSide(foeSide).health <= card.amount * mine.length ? 9999 : mine.length > 1 ? card.amount * mine.length * 1.4 : 0;
+    case 'defend': return mine.filter(u => u.position === 'defense').length * card.amount * 1.6;
+    case 'summon': return me.slots.filter(s => !s).length >= 2 ? 1100 : 0;
+    case 'extra': return me.hand.length > 2 && me.deck.length > 4 && me.slots.includes(null) ? 2400 : 0;
+    case 'strip': return foes.reduce((sum, u) => sum + Math.max(0, u.bonusAtk) + Math.max(0, u.bonusDef) * .6, 0) * 1.3;
+    case 'oath': {
+      const danger = Math.max(0, ...foes.map(f => visibleStats(f).attack)) - Math.max(0, ...mine.map(u => unitStats(u).attack));
+      return foes.length && danger > 0 ? 900 + danger * .5 + (me.health < 3500 ? 900 : 0) : 0;
+    }
+    case 'charge': {
+      const unit = strongest(mine.filter(u => !u.attacked));
+      if (!canAttack(side, { ...unit, position:'attack' })) return 0;
+      if (!foes.length) return unit.position === 'attack' ? 1100 : 2000;
+      const gain = Math.max(...foes.map(f => { const { attack } = unitStats(unit), wall = f.position === 'defense' ? visibleStats(f).defense : visibleStats(f).attack; return attack <= wall && attack + card.amount > wall ? visibleStats(f).attack : 0; }));
+      return gain ? gain * .9 + 200 : 0;
+    }
     case 'boostAll': return mine.length * card.amount * 2;
     case 'surge': return mine.filter(u => canAttack(side, u)).length * 700;
     case 'expose': return foes.filter(u => u.position === 'defense').length * 800;

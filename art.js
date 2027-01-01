@@ -21,10 +21,8 @@ if (typeof document !== 'undefined') document.body.insertAdjacentHTML('afterbegi
   <linearGradient id="g-foot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".34"/></linearGradient>
   <radialGradient id="g-vig" gradientUnits="userSpaceOnUse" cx="60" cy="50" r="105"><stop offset=".55" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".42"/></radialGradient>
   <linearGradient id="g-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".22"/></linearGradient>
-  <pattern id="g-papel" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 0H12V24H0Z" fill="#fff" fill-opacity=".13"/><path d="M6 4L9 9 6 14 3 9ZM18 16L21 21 18 26 15 21ZM18 -8L21 -3 18 2 15 -3Z" fill="#fff" fill-opacity=".34"/></pattern>
-  <pattern id="g-dots" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.500" cy="2.500" r="1" fill="#fff" fill-opacity=".34"/></pattern>
-  <linearGradient id="g-dotfade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <mask id="m-dots"><rect x="-150" width="420" height="120" fill="url(#g-dotfade)"/></mask>
+  <pattern id="g-buril" width="40" height="2.300" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><path d="M0 1.100Q10 .5 20 1.100T40 1.100" fill="none" stroke="${INK}" stroke-width=".62" stroke-opacity=".62"/></pattern>
+  <pattern id="g-buril2" width="40" height="2.700" patternUnits="userSpaceOnUse" patternTransform="rotate(34)"><path d="M0 1.300Q10 1.900 20 1.300T40 1.300" fill="none" stroke="${INK}" stroke-width=".5" stroke-opacity=".5"/></pattern>
 </defs></svg>`);
 // Línea fina para los detalles de adentro: el contorno grueso queda para la silueta.
 const fine = (d, color = '#17202a8c', width = 1.2) => line(d, color, width);
@@ -134,6 +132,9 @@ const EXTRAS = {
 
 const IRIS = { n:'#5a3a22', c:'#6b4a2a', r:'#4f7a5a', g:'#5b7488', w:'#5b7488', b:'#4a7fa5', j:'#4a86a8' };
 
+/** Trama de buril sobre una sombra. */
+const etch = (d, tool = 'g-buril') => p(d, `url(#${tool})`, NOLINE);
+
 /** Retrato a partir de rasgos. Las proporciones son comunes para que el conjunto se lea como un mismo mazo. */
 function drawPerson(o) {
   const h = HAIR[o.hair || 'n'];
@@ -159,17 +160,17 @@ function drawPerson(o) {
   const head = (inner) => `<g transform="rotate(${traits.tilt} 60 84)">${inner}</g>`;
   return head(back + (HAIR_BACK[o.cut]?.(h) || ''))
     + (has('lanza') ? EXTRAS.lanza() : '')
-    + p('M50 64L70 64L73 92L47 92Z', look.skin) + p('M49.500 73C55 83 66 83 71 73L72 88C65 93 55 93 48.500 88Z', '#17202a38', NOLINE) + (woman ? mirror(fine('M53 84C54 88 56 91 58 93', '#17202a40')) : '')
+    + p('M50 64L70 64L73 92L47 92Z', look.skin) + p('M49.500 73C55 83 66 83 71 73L72 88C65 93 55 93 48.500 88Z', '#17202a38', NOLINE) + etch('M49.500 73C55 83 66 83 71 73L72 88C65 93 55 93 48.500 88Z', 'g-buril2') + (woman ? mirror(fine('M53 84C54 88 56 91 58 93', '#17202a40')) : '')
     + WEAR[o.wear || 'uniforme'](look)
     + WORN.filter(has).map(x => EXTRAS[x](look)).join('')
-    + p('M77 90C95 94 111 102 114 124L80 124C86 112 84 100 77 90Z', '#17202a2b', NOLINE)
+    + p('M77 90C95 94 111 102 114 124L80 124C86 112 84 100 77 90Z', '#17202a2b', NOLINE) + etch('M77 90C95 94 111 102 114 124L80 124C86 112 84 100 77 90Z')
     + head(mirror(oval(37.500, 52, 4, 6, look.skin) + fine('M36 49C38.500 49.500 38.500 54 36.500 55', '#17202a80', 1.1))
     + p(jaw, look.skin)
     // Volumen en dos pasadas de pincel: sombra lateral, sombra del pelo, pómulo y mentón.
-    + p('M66 23C74 24 79.500 31 79.700 46L78.300 60C76 71 69 79 61.500 80.500C69 72 72 60 75 53C74 40 71 29 66 23Z', '#17202a22', NOLINE)
+    + p('M66 23C74 24 79.500 31 79.700 46L78.300 60C76 71 69 79 61.500 80.500C69 72 72 60 75 53C74 40 71 29 66 23Z', '#17202a22', NOLINE) + etch('M66 23C74 24 79.500 31 79.700 46L78.300 60C76 71 69 79 61.500 80.500C69 72 72 60 75 53C74 40 71 29 66 23Z')
     + p('M74 54C72 60 70 64 71 70C75 66 78 60 79 52Z', '#17202a1c', NOLINE)
     + p('M41 42C44 32 52 29 60 29C68 29 76 32 79 42C74 36 67 34.500 60 34.500C53 34.500 46 36 41 42Z', '#17202a26', NOLINE)
-    + p('M42 58C44 66 48 72 53 76C49 69 47 64 42 58Z', '#17202a1c', NOLINE) + oval(52, 36.500, 6, 2.6, '#ffffff38', NOLINE) + oval(59, 78, 4, 1.6, '#ffffff2e', NOLINE)
+    + p('M42 58C44 66 48 72 53 76C49 69 47 64 42 58Z', '#17202a1c', NOLINE) + etch('M42 58C44 66 48 72 53 76C49 69 47 64 42 58Z', 'g-buril2') + oval(52, 36.500, 6, 2.6, '#ffffff38', NOLINE) + oval(59, 78, 4, 1.6, '#ffffff2e', NOLINE)
     + mirror(oval(46.500, 60.500, 5, 3.2, woman ? '#e0604f4d' : '#d9644a30', NOLINE) + fine('M43.500 60.500L47 58.700M45 62.500L49.500 60.200', woman ? '#c8463c40' : '#b0503a30', 1))
     + '<g class="eyes">' + mirror(shaped(white)) + iris(50.5) + iris(69.5) + mirror(shaped(lids) + p(browShape, brow, `stroke="${brow}" stroke-width=".8"`)) + '</g>'
     + p(noseShade, '#17202a24', NOLINE) + line(nose, INK, 1.6) + light('M60.300 50L60.600 56', 1.3, '60')
@@ -267,19 +268,19 @@ const PEOPLE = {
   calfucura: { bg:C.sand, coat:C.brown, trim:C.white, wear:'poncho', skin:'c', hair:'g', cut:'largo', hat:'vincha', extras:['arrugas', 'lanza'], stern:1 },
   chapanay: { bg:C.sky, coat:C.sand, trim:C.wine, wear:'poncho', woman:1, skin:'c', cut:'trenza', hat:'chambergo', stern:1 },
   // Rivales de campaña que no son cartas
-  pezuela: { bg:C.sun, coat:C.navy, trim:C.red, hair:'w', cut:'entradas', face:['patillas'], extras:['palmas', 'charreteras', 'cruz', 'placa', 'arrugas'], ribbon:C.wine, stern:1, motif:'aspa' },
-  lahera: { bg:C.teal, coat:C.white, trim:C.red, hair:'c', cut:'corto', face:['bigote', 'mosca'], hat:'bicornio', cockade:'roja', extras:['capa'], cape:C.navy, stern:1, motif:'cerros' },
-  omill: { bg:C.sand, coat:C.black, trim:C.wine, wear:'civil', cut:'entradas', face:['bigote', 'perilla'], extras:['sienes', 'reloj', 'arrugas'], stern:1, motif:'cerros' },
-  posadas: { bg:C.cream, coat:C.navy, trim:C.red, hair:'w', cut:'coleta', hat:'bicornio', cockade:'roja', extras:['galon', 'charreteras', 'arrugas'], stern:1, motif:'mar' },
-  tristan: { bg:C.navy, coat:C.white, trim:C.navy, skin:'b', cut:'cesar', face:['patillas'], extras:['palmas', 'charreteras', 'cruz'], ribbon:C.sky, stern:1, motif:'aspa' },
-  zabala: { bg:C.sky, coat:C.white, trim:C.green, hair:'r', cut:'corto', hat:'morrion', cockade:'roja', face:['bigote'], extras:['correaje', 'charreteras'], motif:'convento' },
-  maroto: { bg:C.sand, coat:C.white, trim:C.red, cut:'corto', face:['rusa'], hat:'chaco', cockade:'roja', extras:['correaje', 'charreteras'], stern:1, motif:'andes' },
-  osorio: { bg:C.green, coat:C.navy, trim:C.red, hair:'c', cut:'volcado', face:['chuletas'], extras:['charreteras', 'cordones', 'medalla'], stern:1, motif:'aspa' },
-  laserna: { bg:C.cream, coat:C.navy, trim:C.red, hair:'g', cut:'corto', face:['patillas'], extras:['galon', 'charreteras', 'banda', 'placa', 'arrugas'], sash:C.red, hat:'plumado', cockade:'roja', stern:1, motif:'andes' },
-  rondeau: { bg:C.leaf, coat:C.navy, trim:C.white, hair:'c', cut:'entradas', face:['patillas'], extras:['palmas', 'charreteras', 'banda', 'sienes'], motif:'murallas' },
-  senapereira: { bg:C.sun, coat:C.navy, trim:C.green, skin:'b', cut:'rizado', face:['collar'], hat:'marino', extras:['galon', 'charreteras', 'medalla'], flag:C.green, motif:'mar' },
-  echague: { bg:C.sand, coat:C.wine, trim:C.navy, hair:'c', cut:'volcado', face:['chuletas'], extras:['alamares', 'charreteras'], motif:'rio' },
-  trehouart: { bg:C.cream, coat:C.navy, trim:C.navy, hair:'r', cut:'entradas', face:['collar'], hat:'plumado', cockade:'francia', extras:['galon', 'charreteras', 'cruz'], ribbon:C.red, flag:C.navy, motif:'mar' },
+  pezuela: { bg:C.sun, coat:C.navy, trim:C.red, hair:'w', cut:'entradas', face:['patillas'], extras:['palmas', 'charreteras', 'cruz', 'placa', 'arrugas'], ribbon:C.wine, stern:1 },
+  lahera: { bg:C.teal, coat:C.white, trim:C.red, hair:'c', cut:'corto', face:['bigote', 'mosca'], hat:'bicornio', cockade:'roja', extras:['capa'], cape:C.navy, stern:1 },
+  omill: { bg:C.sand, coat:C.black, trim:C.wine, wear:'civil', cut:'entradas', face:['bigote', 'perilla'], extras:['sienes', 'reloj', 'arrugas'], stern:1 },
+  posadas: { bg:C.cream, coat:C.navy, trim:C.red, hair:'w', cut:'coleta', hat:'bicornio', cockade:'roja', extras:['galon', 'charreteras', 'arrugas'], stern:1 },
+  tristan: { bg:C.navy, coat:C.white, trim:C.navy, skin:'b', cut:'cesar', face:['patillas'], extras:['palmas', 'charreteras', 'cruz'], ribbon:C.sky, stern:1 },
+  zabala: { bg:C.sky, coat:C.white, trim:C.green, hair:'r', cut:'corto', hat:'morrion', cockade:'roja', face:['bigote'], extras:['correaje', 'charreteras'] },
+  maroto: { bg:C.sand, coat:C.white, trim:C.red, cut:'corto', face:['rusa'], hat:'chaco', cockade:'roja', extras:['correaje', 'charreteras'], stern:1 },
+  osorio: { bg:C.green, coat:C.navy, trim:C.red, hair:'c', cut:'volcado', face:['chuletas'], extras:['charreteras', 'cordones', 'medalla'], stern:1 },
+  laserna: { bg:C.cream, coat:C.navy, trim:C.red, hair:'g', cut:'corto', face:['patillas'], extras:['galon', 'charreteras', 'banda', 'placa', 'arrugas'], sash:C.red, hat:'plumado', cockade:'roja', stern:1 },
+  rondeau: { bg:C.leaf, coat:C.navy, trim:C.white, hair:'c', cut:'entradas', face:['patillas'], extras:['palmas', 'charreteras', 'banda', 'sienes'] },
+  senapereira: { bg:C.sun, coat:C.navy, trim:C.green, skin:'b', cut:'rizado', face:['collar'], hat:'marino', extras:['galon', 'charreteras', 'medalla'] },
+  echague: { bg:C.sand, coat:C.wine, trim:C.navy, hair:'c', cut:'volcado', face:['chuletas'], extras:['alamares', 'charreteras'] },
+  trehouart: { bg:C.cream, coat:C.navy, trim:C.navy, hair:'r', cut:'entradas', face:['collar'], hat:'plumado', cockade:'francia', extras:['galon', 'charreteras', 'cruz'], ribbon:C.red },
   gaucho: { bg:C.leaf, coat:C.cream, trim:C.red, wear:'poncho', skin:'c', cut:'corto', face:['barba'], hat:'chambergo' },
 };
 
@@ -344,19 +345,12 @@ const unarmed = (o) => ({ ...o, look:lookOf(o), extras: (o.extras || []).filter(
 const drawDuo = ([back, front]) => `<g transform="translate(-14 10) scale(.86)">${drawPerson(unarmed(PEOPLE[back]))}</g><g transform="translate(29 20) scale(.86)">${drawPerson(unarmed(PEOPLE[front]))}</g>`;
 
 const VIG = '<rect class="vig" x="-150" y="-30" width="420" height="180" fill="url(#g-vig)" stroke="none"/>';
-/* El fondo del retrato también dice el rasgo: rayos para Sable, campo abierto para Lanza, empapelado para Pluma. */
-const BACKDROPS = {
-  sable: () => rays(60, 52, '#ffffff36') + `<rect x="-150" width="420" height="120" fill="url(#g-dots)" mask="url(#m-dots)" stroke="none"/>`,
-  lanza: () => dot(60, 48, 40, '#ffffff3d', NOLINE) + p('M-150 78C-70 62 10 82 74 70S200 66 270 76V126H-150Z', '#17202a24', NOLINE) + p('M-150 94C-60 82 20 98 90 88S220 86 270 92V126H-150Z', '#17202a33', NOLINE)
-    + [-24, -6, 8, 108, 122, 138].map((x, i) => line(`M${x} ${92 - i % 2 * 5}l-3 -8M${x} ${92 - i % 2 * 5}l0 -10M${x} ${92 - i % 2 * 5}l3 -8`, '#17202a59', 1.4)).join(''),
-  pluma: () => '<rect x="-150" y="-30" width="420" height="180" fill="url(#g-papel)" stroke="none"/>' + dot(60, 50, 56, 'url(#g-halo)', NOLINE),
-};
 const artCache = {};
 function artFor(id) {
   if (!artCache[id]) {
     const person = PEOPLE[id];
     const inner = person
-      ? `<rect x="-150" y="-30" width="420" height="180" fill="${person.bg}" stroke="none"/>` + BACKDROPS[CARD_LIBRARY[id]?.trait || (person.wear ? 'pluma' : 'sable')]() + (MOTIFS[person.motif]?.(person) || '') + VIG + `<g data-person>${drawPerson(person)}</g>` + `<rect x="-150" y="86" width="420" height="34" fill="url(#g-foot)" stroke="none"/>`
+      ? backdrop(id, person) + VIG + `<g data-person>${posed(id, drawPerson(person))}</g>` + `<rect x="-150" y="86" width="420" height="34" fill="url(#g-foot)" stroke="none"/>`
       : illustrate(id) + VIG + '<rect x="-150" y="84" width="420" height="68" fill="url(#g-foot)" stroke="none"/>';
     artCache[id] = `<svg class="art" viewBox="0 0 120 120" aria-hidden="true" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round">${handDrawn(inner, .34, id.length * 977 + id.charCodeAt(0))}<rect x="-150" y="-30" width="420" height="180" fill="url(#g-paint)" stroke="none"/></svg>`;
   }

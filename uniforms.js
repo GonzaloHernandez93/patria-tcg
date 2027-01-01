@@ -63,17 +63,32 @@ Object.assign(EXTRAS, {
 const WORN = ['charreteras', 'galon', 'palmas', 'alamares', 'correaje', 'bandolera', 'banda', 'cordones', 'capa', 'cruz', 'medalla', 'placa', 'reloj'];
 
 // ───────────── Fondos de lugar ─────────────
-const far = (inner, alpha = .8) => `<g opacity="${alpha}">${inner}</g>`;
-const ridge = (y, color) => p(`M-150 ${y + 12}L-118 ${y - 12}L-96 ${y + 4}L-62 ${y - 24}L-34 ${y}L-12 ${y - 16}L14 ${y - 38}L34 ${y - 14}L60 ${y - 30}L88 ${y - 12}L108 ${y - 40}L132 ${y - 10}L160 ${y - 26}L192 ${y}L224 ${y - 20}L270 ${y + 8}L270 126L-150 126Z`, color, 'stroke-width="2"');
-const peaks = (y) => [[14, 38], [108, 40], [-62, 24], [160, 26]].map(([x, h]) => p(`M${x} ${y - h}L${x - 9} ${y - h + 11}L${x - 3} ${y - h + 8.500}L${x + 1} ${y - h + 13}L${x + 5} ${y - h + 8}L${x + 10} ${y - h + 10}Z`, C.white, 'stroke-width="1.400"')).join('');
-const water = (y, color) => box(-150, y, 420, 126 - y, color, 'stroke-width="2"') + [5, 13, 22].map((d, i) => light(`M${-150 + i * 9} ${y + d}${'q7 -4 14 0t14 0'.repeat(15)}`, 1.500, '80')).join('');
-const MOTIFS = {
-  // Aspa de Borgoña: la bandera de los ejércitos del rey.
-  aspa: () => far(`<g transform="translate(60 50)">${[45, -45].map(r => `<g transform="rotate(${r})">${p('M-120 -5L-96 -5L-93 -11L-88 -5L-70 -5L-67 -11L-62 -5L-44 -5L-41 -11L-36 -5L36 -5L41 -11L44 -5L62 -5L67 -11L70 -5L88 -5L93 -11L96 -5L120 -5L120 5L98 5L95 11L90 5L72 5L69 11L64 5L46 5L43 11L38 5L-38 5L-43 11L-46 5L-64 5L-69 11L-72 5L-90 5L-95 11L-98 5L-120 5Z', '#b3261e', NOLINE)}</g>`).join('')}</g>`, .72),
-  mar: (o) => far(water(72, '#4f96ac') + T.barco(16, 68, .62, o.flag || C.red) + T.barco(108, 70, .5, o.flag || C.red), .9),
-  andes: () => far(ridge(74, '#8fa3ad') + peaks(74) + p('M-150 84C-80 72 -10 88 60 80S200 74 270 84V126H-150Z', '#6f8791', 'stroke-width="2"'), .9),
-  cerros: () => far(ridge(70, '#b9745a') + p('M-150 84C-80 72 -10 88 60 80S200 74 270 84V126H-150Z', '#8d5a3c', 'stroke-width="2"') + T.cardon(15, 88) + T.cardon(98, 84), .9),
-  rio: () => far(p('M-150 70C-90 62 -30 74 30 66S180 64 270 72V126H-150Z', '#5c9a55', 'stroke-width="2"') + water(80, '#6fb0cf') + T.palma(14, 80) + T.palma(106, 78), .9),
-  convento: () => far(T.suelo(76, '#7fae55') + T.iglesia(-6, 78) + T.palma(108, 78), .9),
-  murallas: () => far(p('M-150 84L-150 60L-136 60L-136 54L-122 54L-122 60L-108 60L-108 54L-94 54L-94 60L-80 60L-80 54L-66 54L-66 60L-52 60L-52 54L-38 54L-38 60L-24 60L-24 54L-10 54L-10 60L4 60L4 54L18 54L18 60L32 60L32 54L88 54L88 60L102 60L102 54L116 54L116 60L130 60L130 54L144 54L144 60L158 60L158 54L172 54L172 60L186 60L186 54L200 54L200 60L214 60L214 54L228 54L228 60L270 60L270 126L-150 126Z', '#c9b28a', 'stroke-width="2"') + fine('M-150 68L270 68M-150 77L270 77M-20 60L-20 68M8 60L8 68M26 60L26 68M96 60L96 68M112 60L112 68M0 68L0 77M18 68L18 77M90 68L90 77M106 68L106 77M8 77L8 88M28 77L28 88M98 77L98 88M114 77L114 88', '#17202a50', 1.200), .9),
+// Dónde se retrata a cada uno: un lugar que tuvo que ver con su vida. Quien no figura queda en el campo.
+const PERSON_LANDS = {
+  mendoza:'sanmartin escalada lasheras maroto', santafe:'belgrano lopez mansilla cabral echevarria zabala', salta:'guemes macacha gorriti moro loreto arenales', jujuy:'azurduy castelli necochea laserna lahera pezuela',
+  mar:'brown alvear bouchard falucho posadas senapereira trehouart', larioja:'quiroga penaloza chacha felipevarela ares omill', cordoba:'paz bustos', sanjuan:'sarmiento delcarril acha paula chapanay',
+  entrerios:'artigas urquiza delfina ramirez echague', tucuman:'lamadrid avellaneda heredia monteagudo remedios paso laprida tristan', buenosaires:'rivadavia rodriguez dorrego ezcurra saavedra mitre pueyrredon cespedes pedraza',
+  salon:'varela cruzvarela mariquita moreno alberdi cuenca manso lopezyplanes eduarda rosende manuelita', santiago:'ibarra', corrientes:'camila andresito', noche:'meneses', sanluis:'calfucura warnes osorio',
 };
+const LAND_OF_PERSON = Object.fromEntries(Object.entries(PERSON_LANDS).flatMap(([land, ids]) => ids.split(' ').map(id => [id, land])));
+/** Bandera blanca con el aspa roja de Borgoña, la de los ejércitos del rey. */
+const kingsFlag = (x, y, k) => O.bandera(x, y, k, { c1:'#f4ecd8', c2:'#f4ecd8' }) + `<g transform="translate(${x} ${y}) scale(${k})">${line('M8 -84C26 -74 46 -58 64 -46M64 -80C46 -70 26 -60 8 -48', '#b3261e', 5)}${fine('M16 -84L13 -76M30 -74L26 -66M46 -64L41 -56M56 -80L60 -72M42 -73L47 -65M26 -64L31 -56', '#b3261e', 3)}</g>`;
+// Lo que acompaña a cada uno en su fondo.
+const PERSON_PROPS = {
+  belgrano: () => O.bandera(92, 92, .92), brown: () => piece('barco', 14, 66, .42), bouchard: () => piece('barco', 106, 66, .42), posadas: () => piece('barco', 12, 66, .4), trehouart: () => piece('barco', 108, 64, .46), senapereira: () => piece('barco', 12, 64, .44),
+  lopez: () => O.lanzas([[14, 96, -5], [106, 96, 5]]), quiroga: () => O.lanzas([[10, 96, -6], [24, 92, -2], [104, 96, 6]]), penaloza: () => O.lanzas([[104, 94, 4]]), chacha: () => O.lanzas([[12, 94, -4]]), artigas: () => O.lanzas([[102, 96, 5]]),
+  paz: () => O.canon(106, 92, .5, true), zabala: () => piece('iglesia', 98, 74, .4), cabral: () => piece('iglesia', 16, 74, .4), rosas: () => piece('rancho', 102, 78, .42), gaucho: () => piece('rancho', 100, 78, .44), lavalle: () => O.lanzas([[12, 96, -4], [106, 96, 4]], C.sky), necochea: () => O.lanzas([[106, 96, 5]], C.sky),
+  tristan: () => kingsFlag(84, 84, .7), pezuela: () => kingsFlag(84, 84, .7), osorio: () => kingsFlag(84, 84, .7), calfucura: () => O.lanzas([[14, 96, -5]], C.cream), tenorio: () => O.fusiles([[14, 96, -5], [106, 96, 5]]), meneses: () => O.fusiles([[104, 96, 4]]), pedraza: () => O.fusiles([[14, 96, -4]]),
+};
+const seedOf = (id) => [...id].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) >>> 0, 7);
+/** Fondo de un retrato: el paisaje grabado, teñido con el color de esa persona. */
+function backdrop(id, person) {
+  const land = LAND_OF_PERSON[id] || 'campo', n = seedOf(id);
+  const shift = land === 'salon' ? 480 : 420 + n % 5 * 30;
+  return landIn(land, 72 + n % 4 * 3, .4375, shift) + wash(person.bg, .3) + (PERSON_PROPS[id]?.() || '');
+}
+/** Nadie posa igual: cada busto queda un poco más cerca, más lejos o hacia un costado. */
+function posed(id, art) {
+  const n = seedOf(id), k = [.9, .94, .97][n % 3], x = [-4, -1.500, 1.500, 4][(n >>> 4) % 4];
+  return `<g transform="translate(${(60 * (1 - k) + x).toFixed(1)} ${(124 * (1 - k)).toFixed(1)}) scale(${k})">${art}</g>`;
+}

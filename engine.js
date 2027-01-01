@@ -63,7 +63,7 @@ function makeSide(leader, deck, extra = {}) {
   return {
     leader, name: extra.name || LEADERS[leader].name, portrait: extra.portrait || leader,
     health, maxHealth: health, deck: shuffle(deck), hand: [], slots: Array(MAX_UNITS).fill(null),
-    fallen: [], turnCount: 0, plays: 0, fatigue: 0, powerUsed: false, trap: null, sprung: 0,
+    fallen: [], turnCount: 0, plays: 0, fatigue: 0, powerUsed: false, trap: null, sprung: 0, sworn: false,
   };
 }
 
@@ -239,6 +239,7 @@ function startTurn(side) {
   if (state.daily?.rule === 'recarga' && p.turnCount === 4 && p.powerUsed) { p.powerUsed = false; addLog(`${say(side, `${p.name} recupera`, 'Recuperás')} su poder.`.replace('Recuperás su', 'Recuperás tu')); }
   for (const unit of unitsOf(side)) Object.assign(unit, { attacked: false, moved: false, turnAtk: 0 });
   unitsOf(otherSide(side)).forEach(unit => { unit.turnAtk = 0; });
+  getSide(otherSide(side)).sworn = false; // El juramento dura un solo turno.
   addLog(`— ${say(side, `Turno ${p.turnCount} de ${p.name}`, `Tu turno ${p.turnCount}`)} —`);
   if (side === 'player' && state.weekly?.turns && p.turnCount > state.weekly.turns) {
     addLog('Se terminó el tiempo de la prueba.');
@@ -304,7 +305,7 @@ function forecast(attacker, defender) {
 }
 
 /** Quien empieza la partida no ataca en su primer turno. */
-const canAttack = (side, unit) => !!unit && state.currentSide === side && unit.position === 'attack' && !unit.attacked
+const canAttack = (side, unit) => !!unit && state.currentSide === side && unit.position === 'attack' && !unit.attacked && !getSide(side).sworn
   && !((state.duel ? getSide(side).opens : side === 'player') && getSide(side).turnCount === 1);
 const canMove = (side, unit) => !!unit && state.currentSide === side && !unit.moved && !unit.attacked;
 
@@ -343,6 +344,8 @@ function uniteAll(materials) {
 
 // ───────────── Jugar cartas ─────────────
 
+/** Si un personaje tiene algo ganado que se le pueda sacar. */
+const improved = (unit) => unit.bonusAtk > 0 || unit.bonusDef > 0;
 const eventTargets = (side, card) => card.effect === 'equip' ? unitsOf(side) : card.target === 'enemy' ? unitsOf(otherSide(side)) : [];
 
 /** Devuelve por qué no se puede hacer la jugada, o '' si se puede. baseUid: personaje propio del campo que se suma a la unión. */
@@ -372,7 +375,11 @@ function whyNotPlay(side, indexes, baseUid = null) {
     if (card.effect === 'rescue') return !p.fallen.length ? 'Todavía no cayó ningún personaje tuyo.' : p.slots.includes(null) ? '' : 'Tu campo está completo.';
     if (card.effect === 'scout' && !getSide(otherSide(side)).trap && !unitsOf(otherSide(side)).some(u => u.hidden)) return 'El rival no tiene emboscadas ni cartas boca abajo.';
     if (card.effect === 'healEach' && p.health >= p.maxHealth) return 'Ya tenés toda tu resistencia.';
-    if (['surge', 'boostAll', 'healEach'].includes(card.effect) && !unitsOf(side).length) return 'Necesitás un personaje en el campo.';
+    if (card.effect === 'strip' && !unitsOf(otherSide(side)).some(improved)) return 'Ningún personaje rival tiene mejoras.';
+    if (card.effect === 'oath' && getSide(otherSide(side)).sworn) return 'El rival ya juró no atacar.';
+    if (card.effect === 'summon' && !p.slots.includes(null)) return 'Tu campo está completo.';
+    if (card.effect === 'charge' && !strongest(unitsOf(side).filter(u => !u.attacked))) return 'Necesitás un personaje que todavía no haya atacado.';
+    if (['surge', 'boostAll', 'healEach', 'burnEach', 'defend'].includes(card.effect) && !unitsOf(side).length) return 'Necesitás un personaje en el campo.';
     return '';
   }
   if (!base && !p.slots.includes(null)) return 'Tu campo está completo: unilas a un personaje que ya tengas.';
@@ -469,12 +476,7 @@ function useSkill(side, unit, when, foe = null) {
     case 'boostSelf': boost(unit, amount, amount); break;
     case 'weakenTop': boost(strongest(unitsOf(otherSide(side))), -amount, -amount); break;
     case 'weakenKiller': boost(foe, -amount, -amount); break;
-    case 'summon': {
-      const made = placeUnit(side, { cardId:'gaucho' }, 'defense');
-      made.hidden = false;
-      state.events.push({ type:'place', side, uid:made.uid });
-      break;
-    }
+    case 'summon': callUp(side, 1); break;
     case 'comeback':
       p.returned = true;
       p.fallen.splice(p.fallen.lastIndexOf(unit.cardId), 1);
@@ -513,7 +515,33 @@ function resolveEvent(side, card, target) {
       unitsOf(enemySide).forEach(u => { u.hidden = false; });
       break;
     }
+    case 'extra': getSide(side).plays += card.amount; break;
+    case 'summon': callUp(side, card.amount); break;
+    case 'drain': hurt(enemySide, card.amount); if (!state.gameOver) heal(side, card.amount); break;
+    case 'burnEach': hurt(enemySide, card.amount * unitsOf(side).length); break;
+    case 'defend': unitsOf(side).forEach(u => boost(u, 0, card.amount)); break;
+    case 'oath':
+      getSide(enemySide).sworn = true;
+      state.events.push({ type:'oath', side: enemySide });
+      addLog(say(enemySide, `${getSide(enemySide).name} no puede atacar en su próximo turno.`, 'No podés atacar en tu próximo turno.'));
+      break;
+    case 'strip': unitsOf(enemySide).filter(improved).forEach(u => boost(u, -Math.max(0, u.bonusAtk), -Math.max(0, u.bonusDef))); break;
+    case 'charge': {
+      const unit = strongest(unitsOf(side).filter(u => !u.attacked));
+      unit.position = 'attack';
+      boost(unit, card.amount, 0, true);
+      break;
+    }
     case 'reveal': unitsOf(enemySide).forEach(u => { u.hidden = false; }); break;
+  }
+}
+
+/** Llegan Paisanos al campo, en defensa, hasta `count` o hasta que no quede lugar. */
+function callUp(side, count) {
+  for (let i = 0; i < count && getSide(side).slots.includes(null); i++) {
+    const unit = placeUnit(side, { cardId:'gaucho' }, 'defense');
+    unit.hidden = false;
+    state.events.push({ type:'place', side, uid:unit.uid });
   }
 }
 
@@ -567,6 +595,11 @@ function springTrap(side, attacker) {
   state.events.push({ type:'trap', side: otherSide(side), cardId: card.id, victim: attacker.cardId, amount });
   addLog(`¡${card.name}! ${say(side, `${p.name} sorprende`, `${p.name} te sorprende`)} cuando ataca ${cardOf(attacker.cardId).name}.`);
   if (card.trap === 'weaken') boost(attacker, -card.amount, 0);
+  if (card.trap === 'steal') {
+    boost(attacker, -amount, 0);
+    const heir = strongest(unitsOf(otherSide(side)));
+    if (heir) boost(heir, amount, 0);
+  }
   if (card.trap === 'weakenAll') unitsOf(side).forEach(u => boost(u, -amount, -amount));
   if (card.trap === 'boostAll') unitsOf(otherSide(side)).forEach(u => boost(u, amount, amount));
   if (card.trap === 'heal') heal(otherSide(side), amount);
