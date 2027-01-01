@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7c52f" />
+  <title>Patria TCG</title>
+  <meta name="claude:search" content="Patria-TCG, juego de cartas coleccionables por turnos con personajes históricos argentinos del siglo XIX: San Martín, Belgrano, Juana Azurduy, Güemes y otros. Se elige un protagonista con poder propio y se juega contra la IA: una jugada por turno, uniones de cartas, posiciones de ataque y defensa y escenas de combate animadas, con música criolla original, álbum de uniones, duelos seguidos, campaña de batallas, sobres, colección y armado de mazos. Ilustraciones planas de trazo negro y colores vivos inspiradas en los naipes españoles; similar a los juegos de duelos de cartas de los años noventa." />
+  <link rel="icon" href="icon.svg" />
+  <link rel="stylesheet" href="game.css" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="assets/iconos/apple-180.png" />
+  <meta name="apple-mobile-web-app-title" content="Patria" />
+</head>
+<body data-screen="home">
+  <header class="topbar">
+    <button class="brand" data-action="go" data-screen="home" aria-label="Patria TCG, ir al inicio">Patria <small>TCG</small></button>
+    <nav class="topbar-nav" aria-label="Secciones">
+      <button data-action="go" data-screen="campaign">Campaña</button>
+      <button data-action="go" data-screen="collection">Mazos</button>
+      <button data-action="go" data-screen="packs">Sobres <b id="nav-packs" class="count"></b></button>
+      <button data-action="rules">Reglas</button>
+      <button data-action="sound" id="sound-button">Sonido</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="screen-home" class="screen"></section>
+    <section id="screen-campaign" class="screen page hidden"></section>
+    <section id="screen-collection" class="screen page hidden"></section>
+    <section id="screen-album" class="screen page hidden"></section>
+    <section id="screen-cup" class="screen page hidden"></section>
+    <section id="screen-weekly" class="screen page hidden"></section>
+    <section id="screen-medals" class="screen page hidden"></section>
+    <section id="screen-packs" class="screen page hidden"></section>
+
+    <section id="screen-game" class="screen game-view hidden">
+      <h1 class="sr-only">Partida</h1>
+      <div class="table" id="table">
+        <div class="field-art" id="field-art" aria-hidden="true"></div>
+        <div class="corners" aria-hidden="true"></div>
+        <div class="side-status">
+          <button class="leader" data-action="show-leader" data-side="ai" title="Ver personaje"><span class="leader-avatar" id="ai-avatar"></span><span class="leader-copy"><strong id="ai-name"></strong><small id="ai-count"></small></span></button>
+          <span class="back-hand" id="ai-hand" aria-hidden="true"></span>
+          <button class="health-block" id="ai-hero" data-action="attack-hero"><span>Resistencia rival</span><strong id="ai-health"></strong><i class="health-track"><b id="ai-health-bar"></b></i></button>
+        </div>
+        <div class="mat-wrap"><div class="mat">
+          <div id="ai-field" class="unit-row" role="group" aria-label="Campo del rival"></div>
+          <div class="mat-line"><span id="turn-indicator" class="turn-indicator"></span><button id="terrain" class="terrain" data-action="detail"></button></div>
+          <div id="player-field" class="unit-row" role="group" aria-label="Tu campo"></div>
+        </div></div>
+        <div class="side-status">
+          <button class="leader" data-action="show-leader" data-side="player" title="Ver personaje"><span class="leader-avatar" id="player-avatar"></span><span class="leader-copy"><strong id="player-name"></strong><small id="player-count"></small></span></button>
+          <button id="power-button" class="power-button" data-action="power"></button>
+          <div class="health-block" id="player-hero"><span>Tu resistencia</span><strong id="player-health"></strong><i class="health-track"><b id="player-health-bar"></b></i></div>
+        </div>
+      </div>
+      <div class="controls">
+        <p id="coach" class="coach hidden" role="status"></p>
+        <div id="panel" class="panel" aria-live="polite"></div>
+        <div id="player-hand" class="hand-row" role="group" aria-label="Tu mano"></div>
+        <div class="match-buttons">
+          <button class="quiet-button" id="log-button" data-action="log">Registro</button>
+          <button class="quiet-button" data-action="speed" id="speed-button"></button>
+          <button class="quiet-button" id="surrender-button" data-action="surrender">Rendirse</button>
+          <button id="end-turn" class="main-button" data-action="end-turn">Terminar turno</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="modal" class="modal-card" aria-labelledby="modal-title">
+    <button class="modal-close" id="modal-close" data-action="close-modal" aria-label="Cerrar">×</button>
+    <div id="modal-content"></div>
+  </dialog>
+  <div id="scene" class="hidden" data-action="skip"></div>
+  <div id="fx" aria-hidden="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="cards.js"></script>
+  <script src="paint.js"></script>
+  <script src="art.js"></script>
+  <script src="looks.js"></script>
+  <script src="landscapes.js"></script>
+  <script src="engine.js"></script>
+  <script src="ai.js"></script>
+  <script src="profile.js"></script>
+  <script src="decks.js"></script>
+  <script src="cup.js"></script>
+  <script src="goals.js"></script>
+  <script src="weekly.js"></script>
+  <script src="audio.js"></script>
+  <script src="portraits.js"></script>
+  <script src="figures.js"></script>
+  <script src="illustrations.js"></script>
+  <script src="music.js"></script>
+  <script src="battle.js"></script>
+  <script src="powers.js"></script>
+  <script src="packs.js"></script>
+  <script src="dialogues.js"></script>
+  <script src="install.js"></script>
+  <script src="game.js"></script>
+  <script src="samples.js"></script>
+  <script src="samples-music.js"></script>
+</body>
+</html>
