@@ -1162,3 +1162,11 @@ body::before{background:linear-gradient(#9fd0eab8,#8ac2e3b8),url(assets/fondos/l
   .union .big-face .trait{display:none}.union .big-face .card-top{justify-content:center;text-align:center}.union .big-face strong{font-size:12.5px;overflow-wrap:normal}
   .union-result .body{left:calc(var(--bw)*-.74);top:calc(var(--bw)*-.26)}
 }
+
+/* Antes de empezar: en pantallas bajas, retratos más chicos para que el botón quede a la vista. */
+@media(min-width:700px) and (max-height:900px){
+  .face-off.before .portrait{width:min(230px,18vh);height:auto;aspect-ratio:1}
+  .face-off.before+.result-panel p{max-width:72ch}
+  .face-off.before+.result-panel .result-actions{margin-top:10px}
+}
+@media(min-width:700px) and (max-height:700px){ .face-off.before .portrait{width:13vh} .face-off.before+.result-panel .modal-title::after{display:none} }

@@ -306,10 +306,10 @@ function otherCard(m, i) {
   return `<li class="mission ${done ? 'done' : open ? 'next' : 'locked'}"><b class="milestone" aria-hidden="true">${done ? '<svg viewBox="0 0 16 16"><path d="M2 8.500L6 12.500 14 3.500"/></svg>' : i + 1}</b><span class="versus" aria-hidden="true"><span class="ground">${widen(artFor(m.terrain))}</span><span class="bust">${artFor(m.rival)}</span><span class="bust foe">${artFor(m.hero)}</span></span><div>
         <h2>${m.title}</h2><p class="mission-date">${m.date}. Jugás con ${rivalName(m)}</p>${open ? `<p>${side.intro}</p>
         ${done ? `<p class="outcome"><b>Qué fue de ${shortName(rivalName(m))}:</b> ${side.fate}</p>` : ''}
-        <p class="mission-meta">${LEADERS[m.hero].name} eligió «${choice.name}». Resistencia rival: ${side.health + (choice.hp || 0)}. ${AI_LEVELS[side.level]}. ${m.allies ? `Empieza con ${alliesNames(m)} en el campo.` : ''}</p>` : ''}</div>
+        <p class="mission-meta">${LEADERS[m.hero].name} eligió «${choice.name}». Resistencia rival: ${side.health + (choice.hp || 0)}. ${AI_LEVELS[side.level]}. ${m.allies ? `Empieza con ${alliesNames(m)} en el campo.` : ''} ${setupText(m.id)}</p>` : ''}</div>
         ${open ? `<div class="mission-actions"><button class="${done ? 'quiet-button' : 'main-button'}" data-action="mission" data-id="otro:${m.id}">${done ? 'Repetir' : 'Combatir'} <span class="sr-only">${m.title}, del otro lado</span></button>${otherHelpButton(m)}</div>` : `<span class="lock">Ganá ${m.title} en la campaña</span>`}</li>`;
 }
-const otherHelpButton = (m) => otherHelp(m.id) ? `<button class="quiet-button" data-action="mission" data-id="otro:${m.id}:facil">Con menos resistencia rival</button>` : '';
+const otherHelpButton = (m) => otherHelp(m.id) ? `<button class="quiet-button" data-action="mission" data-id="otro:${m.id}:facil">Con un rival más débil</button>` : '';
 function renderCampaign() {
   if (otherView && profile.done.length) return renderOther();
   $('screen-campaign').innerHTML = `${sideTabs()}<div class="page-head"><div><h1>Campaña</h1><p>Quince combates, de 1811 a 1862, con dos bifurcaciones y una decisión antes de cada batalla. Jugás con quien estuvo al mando y con el mazo que le armaste.</p></div><p class="tally"><b>${profile.done.length}</b> de ${CAMPAIGN.length}</p></div>
@@ -347,6 +347,8 @@ function choiceEffects(c) {
 /** La decisión que tomó el rival, contada desde el otro lado. */
 const foeChoice = (c) => [c.plays && 'Tiene una jugada más en su primer turno', c.ally && `${c.ally === 'gaucho' ? 'Un Paisano' : cardOf(c.ally).name} ya está en su campo`, c.trap && 'Tiene una emboscada preparada', c.foeTrap && `Empezás con «${cardOf(c.foeTrap).name}» preparada`,
   c.hp && `Empieza con ${Math.abs(c.hp)} de resistencia ${c.hp > 0 ? 'de más' : 'de menos'}`, c.foe && `Vos empezás con ${Math.abs(c.foe)} ${c.foe > 0 ? 'de más' : 'de menos'}`, c.noPower && 'No puede usar su poder'].filter(Boolean).join('. ') + '.';
+/** Con qué más empieza cada lado en una batalla del otro lado, aparte de la decisión del rival. */
+const setupText = (id, eased) => { const s = OTHER_SIDE[id].setup; return !s ? '' : [s.plays && 'Tenés una jugada más en tu primer turno', s.foePlays && !eased && 'El rival tiene una jugada más en su primer turno', s.hp && `Empezás con ${Math.abs(s.hp)} de resistencia ${s.hp > 0 ? 'de más' : 'de menos'}`].filter(Boolean).map(t => t + '.').join(' '); };
 /** Antes de una batalla de la campaña, elegir entre dos maneras de encararla. */
 function showChoice(mission, eased) {
   openModal(`<div class="choice"><h2 class="modal-title" id="modal-title">${mission.title}: ¿qué hacés?</h2><p>${mission.intro}</p>
@@ -357,7 +359,7 @@ function showChoice(mission, eased) {
     }).join('')}</div>
     <div class="result-actions"><button class="quiet-button" data-action="go" data-screen="campaign">Volver a la campaña</button></div></div>`, { closable:false });
 }
-const alliesNames = (m) => m.allies.map(id => id === 'gaucho' ? 'un Paisano' : cardOf(id).name).join(' y ');
+const alliesNames = (m) => m.allies.every(id => id === 'gaucho') && m.allies.length === 2 ? 'dos Paisanos' : m.allies.map(id => id === 'gaucho' ? 'un Paisano' : cardOf(id).name).join(' y ');
 const alliesText = (m) => m.allies ? `Empezás con ${alliesNames(m)} en el campo.` : '';
 const helpButton = (m, kind) => helpOffered(m) ? `<button class="${kind}" data-action="mission" data-id="${m.id}:facil">Probar en Fácil</button>` : '';
 /** Cómo juega un rival y, si se pide, qué conviene hacer. */
@@ -944,10 +946,10 @@ function launch(leader, options) {
 
 function showMatchIntro() {
   const mission = findMission(state.missionId);
-  openModal(`<div class="face-off"><span class="portrait">${artFor(state.player.portrait)}</span><b>contra</b><span class="portrait">${artFor(state.ai.portrait)}</span></div>
+  openModal(`<div class="face-off before"><span class="portrait">${artFor(state.player.portrait)}</span><b>contra</b><span class="portrait">${artFor(state.ai.portrait)}</span></div>
     <div class="result-panel"><h2 class="modal-title" id="modal-title">${mission ? mission.title : state.daily ? 'Desafío del día' : state.weekly ? WEEKLY_RULES[state.weekly.rule].name : state.ai.name}</h2>${mission ? `<p class="match-date">${mission.date}</p>` : ''}
     <p>${state.daily ? `${state.player.name} contra ${state.ai.name}. <b>${DAILY_RULES[state.daily.rule].name}:</b> ${DAILY_RULES[state.daily.rule].text}` : state.weekly ? `Prueba de la semana, en nivel ${AI_LEVELS[state.level].toLowerCase()}. ${state.player.name} contra ${state.ai.name}. <b>${WEEKLY_RULES[state.weekly.rule].text}</b>` : state.other ? `${OTHER_SIDE[mission.id].intro} ${mission.allies ? `${state.ai.name} empieza con ${alliesNames(mission)} en el campo.` : ''}` : mission ? `${mission.intro} ${alliesText(mission)}` : state.cup ? `Torneo, ${CUP_ROUNDS[state.cup.round].toLowerCase()}. Nivel ${AI_LEVELS[state.level].toLowerCase()}. ${state.cup.round === 2 ? 'Quien gane se lleva la copa.' : 'Quien pierda queda afuera.'}` : state.march ? `La marcha, rival ${state.march.step}. Empezás con ${state.player.health} de resistencia y ${state.ai.name} con ${state.ai.health}. Nivel ${AI_LEVELS[state.level].toLowerCase()}.` : `Rival en nivel ${AI_LEVELS[state.level].toLowerCase()}. Empezás vos; en tu primer turno todavía no se ataca.`}</p>
-    ${state.other ? `<p class="chosen"><b>${state.ai.name} eligió «${CHOICES[mission.id][state.choice].name}».</b> ${foeChoice(CHOICES[mission.id][state.choice])}</p>` : mission && state.choice !== null ? `<p class="chosen"><b>${CHOICES[mission.id][state.choice].name}.</b> ${Object.values(choiceEffects(CHOICES[mission.id][state.choice])).flat().map(t => t.replace(/\.$/, '')).join('. ')}.</p>` : ''}
+    ${state.other ? `<p class="chosen"><b>${state.ai.name} eligió «${CHOICES[mission.id][state.choice].name}».</b> ${foeChoice(CHOICES[mission.id][state.choice])} ${setupText(mission.id, state.eased)}</p>` : mission && state.choice !== null ? `<p class="chosen"><b>${CHOICES[mission.id][state.choice].name}.</b> ${Object.values(choiceEffects(CHOICES[mission.id][state.choice])).flat().map(t => t.replace(/\.$/, '')).join('. ')}.</p>` : ''}
     <p class="style-box">${styleNote(state.ai.portrait, true)}</p>
     <div class="result-actions"><button class="main-button big" data-action="begin">Empezar</button>${mission ? '<button class="quiet-button" data-action="replay-talk">Ver el diálogo</button>' : ''}</div></div>`, { closable:false });
 }

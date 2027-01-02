@@ -116,20 +116,22 @@ const realChoice = (mission) => CHOICES[mission.id].findIndex(c => c.real);
 
 /** Una batalla del otro lado: se juega con el rival de la campaña y un mazo prestado, contra quien era protagonista. */
 function createOther(mission, eased = false) {
-  const { level, health: full } = OTHER_SIDE[mission.id];
+  const { level, health: full, setup, deck = 'leyenda' } = OTHER_SIDE[mission.id];
   const health = eased ? Math.round(full * .7 / 500) * 500 : full;
   const guest = RIVALS[mission.rival];
   const mine = guest ? guest.like : mission.rival;
   const choice = realChoice(mission);
-  createMatch(mine, { rival: mission.hero, level, deck: aiDeckFor(mine, 'leyenda', STYLE_OF[mission.rival]) });
-  Object.assign(state, { missionId: mission.id, other: true, choice, terrain: mission.terrain, log: [] });
+  createMatch(mine, { rival: mission.hero, level, deck: aiDeckFor(mine, deck, STYLE_OF[mission.rival]) });
+  Object.assign(state, { missionId: mission.id, other: true, eased, choice, terrain: mission.terrain, log: [] });
   state.player = makeSide(mine, [...state.player.deck, ...state.player.hand], { name: guest?.name, portrait: mission.rival });
   state.ai.health = state.ai.maxHealth = health;
   (mission.allies || []).forEach(id => placeUnit('ai', { cardId: id }, 'defense'));
   applyChoice(CHOICES[mission.id][choice], state.ai, state.player);
+  if (setup) applyChoice(setup);
   for (const side of [state.ai, state.player]) side.maxHealth = side.health;
   addLog(`Comienza la partida: ${state.player.name} contra ${state.ai.name}.`);
   startTurn('player');
+  state.player.plays += setup?.plays || 0;
   state.events = [];
   return state;
 }
@@ -235,7 +237,7 @@ function startTurn(side) {
   state.currentSide = side;
   p.turnCount += 1;
   p.plays = state.daily?.rule === 'doble' ? 2 : 1;
-  if (state.other && side === 'ai' && p.turnCount === 1) p.plays += CHOICES[state.missionId][state.choice].plays || 0;
+  if (state.other && side === 'ai' && p.turnCount === 1) p.plays += (CHOICES[state.missionId][state.choice].plays || 0) + (!state.eased && OTHER_SIDE[state.missionId].setup?.foePlays || 0);
   if (state.daily?.rule === 'recarga' && p.turnCount === 4 && p.powerUsed) { p.powerUsed = false; addLog(`${say(side, `${p.name} recupera`, 'Recuperás')} su poder.`.replace('Recuperás su', 'Recuperás tu')); }
   for (const unit of unitsOf(side)) Object.assign(unit, { attacked: false, moved: false, turnAtk: 0 });
   unitsOf(otherSide(side)).forEach(unit => { unit.turnAtk = 0; });
