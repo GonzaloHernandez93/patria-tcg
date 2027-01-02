@@ -1203,3 +1203,19 @@ body::before{background:linear-gradient(#9fd0eab8,#8ac2e3b8),url(assets/fondos/l
   .game-view[data-fit]:has(.coach:not(.hidden)) .panel:not(:has(.matchup)) .panel-text{display:none}
 }
 .game-view[data-fit] .plate strong{font-size:9.5px;letter-spacing:-.03em;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Mazos: cartas altas, como en la mesa; más angostas, así entran más por fila. */
+.card-grid{font-size:15px;grid-template-columns:repeat(auto-fill,minmax(10em,1fr))} /* en em: con letra agrandada entran menos por fila */
+.card-grid .card{aspect-ratio:.66;height:auto;min-height:0;padding:6px 6px 4px}
+.card-grid .card-top{flex:none;height:38px;min-height:0;padding-inline:5px}.card-grid .card-top strong{font-size:clamp(10.8px,7.6cqw,14.5px);line-height:1.08;letter-spacing:-.02em;hyphens:none}
+.card-grid .card-art{flex:1 1 0;height:auto;min-height:0}.card-grid :is(.pair,.card-text,.copies){flex:none}
+.card-grid .card-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;font-size:12.5px;line-height:1.22}
+.card-grid .long{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-width:680px){
+  .card-grid{font-size:13px;grid-template-columns:repeat(auto-fill,minmax(8em,1fr));gap:8px}
+  .card-grid .card{aspect-ratio:.58;padding:4px 4px 3px}
+  .card-grid .card-top{height:28px;gap:4px;padding-inline:3px}.card-grid .card-top .trait{width:20px;height:20px}
+  .card-grid .long{display:none}.card-grid .short{display:block;white-space:nowrap;font-size:min(13px,calc(98cqw/var(--n)))}
+  .card-grid .copies{font-size:12px;padding:4px 2px 0;white-space:nowrap}.card-grid .skill-tag{font-size:10px}
+  .card-grid .card-text{font-size:11px;line-height:1.16;padding:4px 4px 2px;-webkit-line-clamp:7}
+}
+.card-grid .card .pair i{font-size:clamp(12px,9.3cqw,19px);gap:2px}.card-grid .card .pair small{font-size:clamp(8px,5.3cqw,11px)}
