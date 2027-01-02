@@ -7,7 +7,7 @@ const inFrame = () => { try { return window.top !== window; } catch { return tru
 const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const onApple = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let installPrompt = null, offlineReady = false, update = null;
-const GAME_VERSION = '4.44.0';
+const GAME_VERSION = '4.45.0';
 
 /** Pasa a la versión nueva ya descargada. Solo desde el inicio, para no cortar una partida: si no, espera a que se vuelva ahí. */
 function takeUpdate() {

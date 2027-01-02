@@ -843,8 +843,9 @@ function render() {
   renderCoach();
   $('log-button').textContent = state.tutorial ? 'Repetir' : 'Registro';
   $('surrender-button').textContent = state.tutorial ? 'Salir' : 'Rendirse';
-  drawAim();
   renderSpeed();
+  fitTable();
+  drawAim();
   syncMusic();
   $('end-turn').disabled = !myTurn();
   $('end-turn').classList.toggle('pulse', !!myTurn() && !state.player.plays && !unitsOf('player').some(u => canAttack('player', u)));
@@ -935,6 +936,7 @@ function launch(leader, options) {
   if (!options.daily && !options.other && !(options.weekly && options.deck)) profile.leader = leader; // Un mazo prestado no cambia a tu protagonista.
   saveProfile();
   createMatch(leader, { deck: profile.decks[leader], ...options });
+  delete $('screen-game').dataset.fit;
   enterMatch();
   saveMatch();
   const mission = findMission(state.missionId);
@@ -1558,7 +1560,27 @@ const pointAt = (target) => {
 };
 document.addEventListener('pointerover', (event) => { if (event.pointerType === 'mouse') pointAt(event.target); });
 document.addEventListener('focusin', (event) => { if (usingKeyboard) pointAt(event.target); });
-addEventListener('resize', () => { if (aimed) drawAim(); });
+addEventListener('resize', () => { fitTable(true); if (aimed) drawAim(); });
+
+// Con la letra del teléfono agrandada la mesa no entra: se compacta hasta que nada queda cortado.
+// El paso alcanzado se mantiene durante la partida para que el tablero no cambie de tamaño entre turnos.
+function fitTable(fresh) {
+  const view = $('screen-game');
+  if (fresh) delete view.dataset.fit;
+  if (!view.offsetParent || (innerWidth > 680 && innerHeight > 520)) return;
+  const table = $('table'), bottom = (e) => e.getBoundingClientRect().bottom;
+  const cut = () => Math.max(...[...table.querySelectorAll('.side-status:last-child > *')].map(bottom)) > bottom(table) - table.clientTop + 2;
+  const buttons = view.querySelector('.match-buttons'), hand = $('player-hand');
+  const low = () => bottom(buttons) + scrollY > innerHeight + 1 || Math.max(...[...hand.children].map(bottom)) > buttons.getBoundingClientRect().top + 12;
+  for (let step = +(view.dataset.fit || 0) + 1; step < 4 && (cut() || (step < 3 && low())); step++) view.dataset.fit = step;
+  // El texto de la carta elegida, si no entra en su recuadro, va en letra más chica.
+  const panel = $('panel'), words = panel.querySelector('.panel-text');
+  panel.classList.remove('tight');
+  if (!words?.offsetParent) return;
+  const text = document.createRange();
+  text.selectNodeContents(words);
+  if (text.getBoundingClientRect().height > panel.clientHeight) panel.classList.add('tight');
+}
 document.addEventListener('contextmenu', (event) => {
   if (!event.target.closest?.('[data-card]')) return;
   event.preventDefault();

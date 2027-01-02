@@ -1175,3 +1175,31 @@ body::before{background:linear-gradient(#9fd0eab8,#8ac2e3b8),url(assets/fondos/l
 .pack strong{justify-self:center;align-self:center;padding:5px 12px 6px;background:var(--ink);border:2px solid var(--sun);text-shadow:none}
 /* En el celular, ataque y defensa van uno sobre otro: la línea entre los dos es horizontal. */
 @media(max-width:680px),(min-width:600px) and (max-height:640px){.hand-row .pair{gap:0}.hand-row .pair i{flex:0 0 auto}.hand-row .pair i+i{border-left:0;border-top:1.5px solid var(--ink);box-sizing:content-box}}
+/* Cuando la letra del teléfono está agrandada, la mesa se compacta por pasos (fitTable, en game.js) hasta que entra entera. */
+.game-view[data-fit] .coach{min-height:0;padding:5px 9px;font-size:13px;line-height:1.16}
+.game-view[data-fit] .side-status{gap:6px;padding-block:2px}
+.game-view[data-fit] .leader{min-width:0;flex:0 1 auto}.game-view[data-fit] .leader-copy{min-width:0;overflow:hidden;padding-block:2px}
+.game-view[data-fit] .leader-copy :is(strong,small){display:block;font-size:11.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-view[data-fit] .power-button{padding:2px 5px;min-height:32px;flex:1 1 84px;min-width:0}.game-view[data-fit] .power-button b{font-size:11px;line-height:1.05}
+.game-view[data-fit] .health-block{width:auto;min-width:96px;padding:1px 6px 3px}.game-view[data-fit] .health-block>span{font-size:11px;line-height:1.1}.game-view[data-fit] .health-block strong{font-size:17px;line-height:1}
+.game-view[data-fit] .mat-line{height:26px}.game-view[data-fit] .turn-indicator{font-size:12.5px;padding:3px 9px}.game-view[data-fit] .terrain{height:24px;font-size:12px}
+.game-view[data-fit] .match-buttons button{min-height:38px;font-size:11.5px;line-height:1.08;padding:3px 4px}
+.game-view[data-fit] .panel button{min-height:34px}
+.game-view:is([data-fit="2"],[data-fit="3"]) .side-status:last-child .leader-copy,.game-view:is([data-fit="2"],[data-fit="3"]) .power-button small{display:none}
+@media(max-width:680px){.game-view:is([data-fit="2"],[data-fit="3"]){--cw:min(44px,calc((100vw - 34px)/5.5))!important}}
+.game-view:is([data-fit="2"],[data-fit="3"]) .coach{font-size:12px;padding-block:4px}
+.game-view[data-fit="3"]{height:auto!important}
+.game-view:is([data-fit="2"],[data-fit="3"]) .plate strong{display:none}
+.game-view[data-fit] .hand-row .pair i{height:1.28em;line-height:1.28}
+.game-view:is([data-fit="2"],[data-fit="3"]) .hand-row .pair{font-size:11.5px}.game-view:is([data-fit="2"],[data-fit="3"]) .hand-row .trait{top:23px;width:16px;height:16px}
+.game-view[data-fit] .panel .panel-text strong{font-size:13px;line-height:1.1}.game-view[data-fit] .panel .panel-text span{font-size:11.5px;line-height:1.12}
+.game-view .controls .panel.tight .panel-text strong{font-size:12px;line-height:1.05}.game-view .controls .panel.tight .panel-text span{font-size:10.5px;line-height:1.08}.panel.tight{padding-block:3px}
+/* Teléfono acostado: un solo valor por carta en la mesa, el que está en uso, para que se lea entero. */
+@media(min-width:600px) and (max-height:440px){
+  .plate .off{display:none}.hand-row .skill-tag{white-space:nowrap}
+  .game-view[data-fit] .hand-row .card strong{font-size:8.5px;letter-spacing:-.05em}
+  .game-view[data-fit] .panel{min-height:0;padding-block:4px}
+  .game-view[data-fit] .match-buttons button{min-height:28px;font-size:11px}
+  .game-view[data-fit]:has(.coach:not(.hidden)) .panel:not(:has(.matchup)) .panel-text{display:none}
+}
+.game-view[data-fit] .plate strong{font-size:9.5px;letter-spacing:-.03em;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
