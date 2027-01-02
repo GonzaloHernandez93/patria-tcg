@@ -173,12 +173,12 @@ async function copyProgress() {
   catch { showToast('El código quedó seleccionado: copialo con Ctrl+C o el menú del teléfono.'); }
 }
 
-const progressFile = (text) => new File([text], `patria-progreso-${dayKey()}.txt`, { type:'text/plain' });
+const progressFile = (text) => new File([text], `patriada-progreso-${dayKey()}.txt`, { type:'text/plain' });
 const canShareFile = () => { try { return matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [progressFile('')] }); } catch { return false; } };
 async function sendProgress() {
   const file = progressFile($('export-code').value);
   if (canShareFile()) {
-    try { return await navigator.share({ files: [file], title:'Progreso de Patria TCG' }); }
+    try { return await navigator.share({ files: [file], title:'Progreso de Patriada' }); }
     catch (error) { if (error.name === 'AbortError') return; } // Si no se pudo compartir, se descarga.
   }
   const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
@@ -501,7 +501,7 @@ function renderPacks() {
       <p class="pack-count"><span>Colección <b>${total - missing} de ${total}</b></span><span>Doradas <b>${profile.gold.length} de ${COLLECTIBLE.length}</b></span></p>
       ${revealed.length
       ? `<div class="reveal">${revealed.map(packSlot).join('')}</div>`
-      : `<button class="pack ${packs ? '' : 'empty'}" data-action="open-pack" ${packs ? '' : 'disabled'} aria-label="Abrir un sobre"><span class="pack-art">${artFor(profile.leader)}</span><strong>Patria</strong><small>${PACK_SIZE} cartas</small></button>`}
+      : `<button class="pack ${packs ? '' : 'empty'}" data-action="open-pack" ${packs ? '' : 'disabled'} aria-label="Abrir un sobre"><span class="pack-art">${artFor(profile.leader)}</span><strong>PATRIADA</strong><small>${PACK_SIZE} cartas</small></button>`}
       ${closed ? '<button class="main-button" data-action="flip-all">Dar vuelta todas</button>' : collectionDone() ? '' : `<button class="main-button" data-action="open-pack" ${packs ? '' : 'disabled'}>${packs ? `Abrir ${revealed.length ? 'otro' : 'un'} sobre (${packs})` : 'No te quedan sobres'}</button>`}
       ${!collectionDone() && !packs && !closed ? `<p>Ganá una partida para conseguir otro.${profile.halfPack ? ' También te falta una sola derrota para recibir uno de consuelo.' : ''}</p>` : ''}
       ${revealed.length && !closed ? '<button class="quiet-button" data-action="go" data-screen="collection">Ir a mis mazos</button>' : ''}</div>`;

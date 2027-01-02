@@ -33,8 +33,7 @@ h1,h2{font-family:var(--slab);font-weight:400;line-height:1.05;text-wrap:balance
 /* Barra superior */
 .topbar{min-height:62px;padding:0 max(16px,4vw);display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--red);color:#fff;border-bottom:var(--edge);box-shadow:inset 0 -4px 0 -1px var(--gold)}
 .topbar :focus-visible{outline-color:#fff}
-.brand{border:0;background:none;padding:6px 0;font:28px/1 var(--slab);color:var(--sun);text-shadow:0 2px 0 #17202a80}
-.brand small{font-size:15px;color:#fff}
+.brand{border:0;background:none;padding:6px 0;font:28px/1 var(--slab);letter-spacing:.03em;color:var(--sun);text-shadow:0 2px 0 #17202a80}
 .topbar-nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .topbar-nav button{flex:none;min-height:44px;padding:0 13px;border:0;border-radius:8px;background:none;font-weight:650;font-size:15px}
 .topbar-nav button:hover{background:#0000002e}
@@ -1054,7 +1053,7 @@ body::before{background:linear-gradient(#63b1e0,#b5dcf1 62%,#f5e9c8)}
 @media(min-width:901px) and (min-height:521px){.game-view{height:calc(100dvh - 58px)}}@media(max-width:599px),(max-height:520px){.table{--frame:5px;padding-block:1px!important}}@media(max-width:599px) and (max-height:610px),(max-width:340px){.topbar{margin-bottom:0}.topbar::after{height:8px}.game-view{gap:3px;padding-block:3px 4px}.mat-line{height:28px}}.modal-close{right:20px;top:18px;background:var(--paper)}@media(max-width:900px){.modal-close{right:10px;top:10px}}
 
 @media(min-width:901px) and (min-height:700px){.modal-title::after{content:'';display:block;width:194px;height:40px;margin-top:4px;background:var(--firulete) 0 50%/contain no-repeat}.result-panel .modal-title::after{margin-inline:auto}}
-.pack strong{font-size:33px}.pack:not(.empty){background:var(--filete) 50%/calc(100% - 8px) calc(100% - 38px) no-repeat,var(--paint) 0 0/260px,var(--red)}
+.pack strong{font-size:27px;letter-spacing:.02em}.pack:not(.empty){background:var(--filete) 50%/calc(100% - 8px) calc(100% - 38px) no-repeat,var(--paint) 0 0/260px,var(--red)}
 /* Fileteado: flores y volutas que asoman sobre los marcos */
 .corners{position:absolute;inset:0;border:var(--fw) solid #0000;border-image:var(--filete) 130 / var(--fw) / 0 stretch;pointer-events:none}
 #table>.corners{--fw:84px;inset:-15px;z-index:0}
@@ -1148,7 +1147,8 @@ body::before{background:linear-gradient(#9fd0eab8,#8ac2e3b8),url(assets/fondos/l
 /* ───────────── Letra agrandada en el celular ───────────── */
 /* ATQ y DEF nunca se encogen debajo del número. En la mano, si no entran, se ocultan; en la carta grande pasan arriba. */
 .pair small{flex:none}
-.hand-row .pair i{flex-wrap:wrap;align-content:flex-end;max-height:calc(1.35em + 6px);min-height:0;gap:0 2px;padding-inline:1px;overflow:hidden;white-space:nowrap}
+.hand-row .pair i{flex-wrap:wrap;align-content:flex-end;height:1.55em;line-height:1.55;min-height:0;gap:0 1px;padding:0 1px;overflow:hidden;white-space:nowrap}
+.hand-row .pair small{width:2.35em;text-align:center;letter-spacing:-.03em;line-height:1}
 .big-face.card{container-type:inline-size}
 @container (max-width:270px){.big-face .pair i{flex-direction:column;align-items:center;gap:0;padding-block:3px 2px;line-height:1.05}.big-face .pair small{display:block;font-size:11px;line-height:1.1}}
 @media(max-width:599px){
@@ -1170,3 +1170,8 @@ body::before{background:linear-gradient(#9fd0eab8,#8ac2e3b8),url(assets/fondos/l
   .face-off.before+.result-panel .result-actions{margin-top:10px}
 }
 @media(min-width:700px) and (max-height:700px){ .face-off.before .portrait{width:13vh} .face-off.before+.result-panel .modal-title::after{display:none} }
+
+/* El nombre en el sobre: una cinta que tapa los adornos del borde. */
+.pack strong{justify-self:center;align-self:center;padding:5px 12px 6px;background:var(--ink);border:2px solid var(--sun);text-shadow:none}
+/* En el celular, ataque y defensa van uno sobre otro: la línea entre los dos es horizontal. */
+@media(max-width:680px),(min-width:600px) and (max-height:640px){.hand-row .pair{gap:0}.hand-row .pair i{flex:0 0 auto}.hand-row .pair i+i{border-left:0;border-top:1.5px solid var(--ink);box-sizing:content-box}}
